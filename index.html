@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STYLE BUDDY — Personal Fashion Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-badge">SB</span>
+        <span class="logo-text">STYLE BUDDY</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary">
+        <a href="#recommender">Outfit Finder</a>
+        <a href="#lookbook">Lookbook</a>
+        <a href="#trends">Style Guide</a>
+        <button class="btn btn-mint nav-saved-btn" id="savedDrawerBtn" type="button">
+          Saved (<span id="savedCount">0</span>)
+        </button>
+        <a href="#recommender" class="btn btn-yellow">Take Style Quiz</a>
+      </nav>
+
+      <button
+        class="hamburger"
+        id="hamburgerBtn"
+        type="button"
+        aria-label="Toggle navigation"
+        aria-expanded="false"
+      >
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <div class="sticker sticker-coral">✨ AI-Free, Pure Taste</div>
+          <h1>DRESS SMART.<br />FEEL BOLD.</h1>
+          <p class="hero-sub">
+            Your personal fashion assistant for effortless daily outfits. Pick your mood,
+            occasion, and vibe—we’ll curate a look that turns heads.
+          </p>
+          <div class="hero-actions">
+            <a href="#recommender" class="btn btn-yellow btn-lg">Find My Outfit →</a>
+            <a href="#lookbook" class="btn btn-white btn-lg">Browse Lookbook</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat-pill bg-mint">120+ Curated Looks</div>
+            <div class="stat-pill bg-lavender">4 Core Aesthetics</div>
+            <div class="stat-pill bg-coral">100% Mix & Match</div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="editorial-card">
+            <div class="card-tag bg-yellow">TODAY'S PICK</div>
+            <div class="outfit-illustration bg-lavender">
+              <div class="geo-circle"></div>
+              <div class="geo-square"></div>
+              <div class="outfit-emoji" aria-hidden="true">🧥👖👟</div>
+              <p class="outfit-label">Oversized Blazer + Wide Denim + Retro Sneakers</p>
+            </div>
+            <div class="editorial-meta">
+              <div>
+                <strong>Effortless Street</strong>
+                <span>Casual • Mild Weather</span>
+              </div>
+              <span class="badge-score">98% Match</span>
+            </div>
+          </div>
+          <div class="sticker sticker-float bg-mint">★ Trending Now</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Outfit Recommender -->
+    <section id="recommender" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker bg-yellow">INTERACTIVE STYLIST</span>
+          <h2>WHAT'S THE VIBE TODAY?</h2>
+          <p>Select your occasion, aesthetic, and weather to get an instant outfit recipe.</p>
+        </div>
+
+        <div class="recommender-box">
+          <form id="quizForm" class="quiz-controls">
+            <div class="control-group">
+              <label for="occasionSelect">Occasion</label>
+              <select id="occasionSelect">
+                <option value="casual">Coffee & Errands</option>
+                <option value="office">Creative Office</option>
+                <option value="party">Night Out / Party</option>
+                <option value="streetwear">Weekend Streetwear</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="vibeSelect">Color Mood</label>
+              <select id="vibeSelect">
+                <option value="bold">Bold & Vibrant</option>
+                <option value="pastel">Soft Pastels</option>
+                <option value="monochrome">Clean Monochrome</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="weatherSelect">Weather</label>
+              <select id="weatherSelect">
+                <option value="warm">Warm & Sunny</option>
+                <option value="mild">Mild / Breezy</option>
+                <option value="cool">Cool & Crisp</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-coral btn-lg quiz-submit">
+              Generate Look ✨
+            </button>
+          </form>
+
+          <div id="quizResult" class="quiz-result" aria-live="polite">
+            <!-- Populated by app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Lookbook -->
+    <section id="lookbook" class="section">
+      <div class="container">
+        <div class="section-header row-between">
+          <div>
+            <span class="section-kicker bg-mint">CURATED EDIT</span>
+            <h2>THE LOOKBOOK</h2>
+          </div>
+          <div class="filter-bar" role="tablist" aria-label="Filter outfits">
+            <button class="filter-btn active" data-filter="all" type="button">All</button>
+            <button class="filter-btn" data-filter="casual" type="button">Casual</button>
+            <button class="filter-btn" data-filter="streetwear" type="button">Streetwear</button>
+            <button class="filter-btn" data-filter="office" type="button">Office</button>
+            <button class="filter-btn" data-filter="party" type="button">Party</button>
+          </div>
+        </div>
+
+        <div id="lookbookGrid" class="lookbook-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Style Guide / Color Pairing -->
+    <section id="trends" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker bg-lavender">STYLE CHEAT SHEET</span>
+          <h2>3 GOLDEN RULES OF PAIRING</h2>
+        </div>
+
+        <div class="rules-grid">
+          <article class="rule-card bg-yellow">
+            <div class="rule-num">01</div>
+            <h3>The 60-30-10 Color Rule</h3>
+            <p>
+              Keep 60% of your outfit neutral, 30% in a secondary tone, and 10% as a
+              punchy accent—like a coral bag or yellow sneakers.
+            </p>
+          </article>
+
+          <article class="rule-card bg-mint">
+            <div class="rule-num">02</div>
+            <h3>Balance Proportions</h3>
+            <p>
+              Pair oversized tops with structured bottoms, or wide-leg trousers with a
+              fitted tee to keep your silhouette sharp.
+            </p>
+          </article>
+
+          <article class="rule-card bg-coral">
+            <div class="rule-num">03</div>
+            <h3>Texture Adds Depth</h3>
+            <p>
+              Even an all-black outfit pops when you mix fabrics: crisp cotton, chunky
+              knitwear, and glossy leather accessories.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo">
+          <span class="logo-badge">SB</span>
+          <span class="logo-text">STYLE BUDDY</span>
+        </div>
+        <p class="footer-note">Designed with Neubrutalism flair. Dress bold every day.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#recommender">Outfit Finder</a>
+        <a href="#lookbook">Lookbook</a>
+        <a href="#trends">Style Guide</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Quick View Modal -->
+  <div id="lookModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <button id="closeModalBtn" class="modal-close" type="button" aria-label="Close modal">✕</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
