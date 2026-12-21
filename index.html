@@ -1,0 +1,2691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STYLE BUDDY — Your Style. Your Rules.</title>
+  <meta name="description" content="STYLE BUDDY is a bold, interactive Neubrutalist personal fashion assistant helping you discover outfits, match colors, pick hairstyles, and accessorize every look." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: "#FFFDF5",
+            ink: "#111111",
+            "pop-yellow": "#FFE600",
+            "pop-lavender": "#C9A7FF",
+            "pop-pink": "#FF4FA3",
+            "pop-sky": "#57C7FF",
+            "pop-lime": "#B8FF4A",
+            "pop-coral": "#FF7A45",
+            "tint-yellow": "#FFF8CC",
+            "tint-lavender": "#F2EBFF",
+            "tint-sky": "#E3F5FF",
+            "tint-pink": "#FFE8F3",
+            "tint-lime": "#F0FFD4"
+          },
+          fontFamily: {
+            display: ['"Archivo Black"', '"Arial Black"', "Impact", "sans-serif"],
+            sans: ['"Space Grotesk"', "Inter", "system-ui", "sans-serif"],
+            mono: ['"JetBrains Mono"', "ui-monospace", "SFMono-Regular", "monospace"]
+          },
+          boxShadow: {
+            "nb-xs": "2px 2px 0 #111111",
+            "nb-sm": "3px 3px 0 #111111",
+            nb: "5px 5px 0 #111111",
+            "nb-lg": "8px 8px 0 #111111",
+            "nb-pink": "4px 4px 0 #FF4FA3",
+            "nb-sky": "4px 4px 0 #57C7FF",
+            "nb-yellow": "5px 5px 0 #FFE600"
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+    body {
+      overflow-x: clip;
+      background: #FFFDF5;
+      color: #111111;
+    }
+    .nb-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+      background-size: 38px 38px;
+    }
+    @keyframes nbMarquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .nb-marquee {
+      animation: nbMarquee 22s linear infinite;
+    }
+    :focus-visible {
+      outline: 3px solid #FF4FA3;
+      outline-offset: 2px;
+    }
+  </style>
+
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+const { useState, useEffect, useMemo, useRef } = React;
+function renderLucideNode(node, key) {
+  if (!Array.isArray(node)) return null;
+  const [tag, attrs, children] = node;
+  const clean = {};
+  if (attrs && typeof attrs === "object") {
+    for (const k of Object.keys(attrs)) {
+      const rk = k === "stroke-width" ? "strokeWidth"
+        : k === "stroke-linecap" ? "strokeLinecap"
+        : k === "stroke-linejoin" ? "strokeLinejoin"
+        : k === "class" ? "className"
+        : k;
+      clean[rk] = attrs[k];
+    }
+  }
+  return React.createElement(
+    tag,
+    { ...clean, key },
+    Array.isArray(children) ? children.map(renderLucideNode) : null
+  );
+}
+
+function makeLucideIcon(name) {
+  return function LucideIcon({ className = "w-5 h-5", strokeWidth = 2.25, ...rest }) {
+    const raw = (window.lucide && window.lucide.icons && window.lucide.icons[name]) || [];
+    const nodes = Array.isArray(raw[0]) ? raw : (Array.isArray(raw[2]) ? raw[2] : []);
+    return React.createElement(
+      "svg",
+      {
+        xmlns: "http://www.w3.org/2000/svg",
+        viewBox: "0 0 24 24",
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+        className,
+        "aria-hidden": "true",
+        ...rest
+      },
+      nodes.map(renderLucideNode)
+    );
+  };
+}
+const Sparkles = makeLucideIcon("Sparkles");
+const Zap = makeLucideIcon("Zap");
+const RefreshCw = makeLucideIcon("RefreshCw");
+const Bookmark = makeLucideIcon("Bookmark");
+const ArrowRight = makeLucideIcon("ArrowRight");
+const Copy = makeLucideIcon("Copy");
+const Check = makeLucideIcon("Check");
+const X = makeLucideIcon("X");
+const Menu = makeLucideIcon("Menu");
+const Palette = makeLucideIcon("Palette");
+const Scissors = makeLucideIcon("Scissors");
+const ShoppingBag = makeLucideIcon("ShoppingBag");
+const Trash2 = makeLucideIcon("Trash2");
+const Star = makeLucideIcon("Star");
+const Heart = makeLucideIcon("Heart");
+const RotateCcw = makeLucideIcon("RotateCcw");
+const Shirt = makeLucideIcon("Shirt");
+const Footprints = makeLucideIcon("Footprints");
+const Lightbulb = makeLucideIcon("Lightbulb");
+const SlidersHorizontal = makeLucideIcon("SlidersHorizontal");
+const Plus = makeLucideIcon("Plus");
+const Loader2 = makeLucideIcon("Loader2");
+const ExternalLink = makeLucideIcon("ExternalLink");
+
+/* === src/utils/colorTheory.js === */
+/* Pure JS Color Theory Math Helpers — Zero API */
+
+function normalizeHex(val) {
+  const clean = String(val || "").trim().toUpperCase();
+  if (/^#[0-9A-F]{6}$/.test(clean)) return clean;
+  if (/^[0-9A-F]{6}$/.test(clean)) return `#${clean}`;
+  if (/^#[0-9A-F]{3}$/.test(clean)) {
+    return `#${clean[1]}${clean[1]}${clean[2]}${clean[2]}${clean[3]}${clean[3]}`;
+  }
+  return null;
+}
+
+function hexToHsl(hex) {
+  const full = (normalizeHex(hex) || "#111111").replace("#", "");
+  const num = parseInt(full, 16);
+  const r = ((num >> 16) & 255) / 255;
+  const g = ((num >> 8) & 255) / 255;
+  const b = (num & 255) / 255;
+
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+
+  if (max !== min) {
+    const d = max - min;
+    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+    switch (max) {
+      case r:
+        h = (g - b) / d + (g < b ? 6 : 0);
+        break;
+      case g:
+        h = (b - r) / d + 2;
+        break;
+      default:
+        h = (r - g) / d + 4;
+        break;
+    }
+    h /= 6;
+  }
+  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+}
+
+function hslToHex(h, s, l) {
+  const hn = ((h % 360) + 360) % 360;
+  const sn = Math.max(0, Math.min(100, s)) / 100;
+  const ln = Math.max(0, Math.min(100, l)) / 100;
+  const c = (1 - Math.abs(2 * ln - 1)) * sn;
+  const x = c * (1 - Math.abs(((hn / 60) % 2) - 1));
+  const m = ln - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (hn < 60) { r = c; g = x; }
+  else if (hn < 120) { r = x; g = c; }
+  else if (hn < 180) { g = c; b = x; }
+  else if (hn < 240) { g = x; b = c; }
+  else if (hn < 300) { r = x; b = c; }
+  else { r = c; b = x; }
+  const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, "0").toUpperCase();
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function nameForHue(h, s, l) {
+  const hn = ((h % 360) + 360) % 360;
+  if (l < 14) return "Obsidian";
+  if (l > 92) return "Ivory";
+  if (s < 12) return l < 45 ? "Charcoal" : l < 75 ? "Stone Grey" : "Soft Fog";
+  if (hn < 18 || hn >= 345) return l < 40 ? "Burgundy" : "Coral Pop";
+  if (hn < 42) return l < 50 ? "Terracotta" : "Warm Sand";
+  if (hn < 68) return "Electric Gold";
+  if (hn < 155) return l < 42 ? "Emerald" : "Lime Mint";
+  if (hn < 210) return "Sky Blue";
+  if (hn < 258) return "Cobalt";
+  if (hn < 305) return "Lavender";
+  return "Hot Pink";
+}
+
+function getClassicPairsForHex(hex) {
+  const key = (normalizeHex(hex) || "#111111").toUpperCase();
+  const curated = {
+    "#111111": [
+      { label: "Black + White", colors: [{ name: "Black", hex: "#111111" }, { name: "White", hex: "#FFFFFF" }], note: "Timeless razor-sharp contrast." },
+      { label: "Black + Beige", colors: [{ name: "Black", hex: "#111111" }, { name: "Beige", hex: "#D9C3A3" }], note: "Effortless quiet-luxury balance." },
+      { label: "Black + Burgundy", colors: [{ name: "Black", hex: "#111111" }, { name: "Burgundy", hex: "#6D1B30" }], note: "Rich, moody evening depth." },
+      { label: "Black + Emerald Green", colors: [{ name: "Black", hex: "#111111" }, { name: "Emerald Green", hex: "#127A54" }], note: "Regal high-fashion statement pop." }
+    ],
+    "#F7F3EA": [
+      { label: "Ivory + Camel", colors: [{ name: "Ivory", hex: "#F7F3EA" }, { name: "Camel", hex: "#C19A6B" }], note: "Sunlit Old Money warmth." },
+      { label: "Ivory + Navy", colors: [{ name: "Ivory", hex: "#F7F3EA" }, { name: "Navy", hex: "#1D3557" }], note: "Crisp editorial polish." },
+      { label: "Ivory + Terracotta", colors: [{ name: "Ivory", hex: "#F7F3EA" }, { name: "Terracotta", hex: "#C8553D" }], note: "Warm Mediterranean glow." },
+      { label: "Ivory + Hot Pink", colors: [{ name: "Ivory", hex: "#F7F3EA" }, { name: "Hot Pink", hex: "#FF4FA3" }], note: "Playful youthful spark." }
+    ],
+    "#FF4FA3": [
+      { label: "Hot Pink + Black", colors: [{ name: "Hot Pink", hex: "#FF4FA3" }, { name: "Black", hex: "#111111" }], note: "Iconic Y2K power contrast." },
+      { label: "Hot Pink + Electric Yellow", colors: [{ name: "Hot Pink", hex: "#FF4FA3" }, { name: "Electric Yellow", hex: "#FFE600" }], note: "Loud pop-art street energy." },
+      { label: "Hot Pink + Denim Blue", colors: [{ name: "Hot Pink", hex: "#FF4FA3" }, { name: "Denim", hex: "#57C7FF" }], note: "Fresh weekend colorblock." },
+      { label: "Hot Pink + Warm Cream", colors: [{ name: "Hot Pink", hex: "#FF4FA3" }, { name: "Cream", hex: "#FFFDF5" }], note: "Softens bold pink instantly." }
+    ],
+    "#1D3557": [
+      { label: "Navy + Crisp White", colors: [{ name: "Navy", hex: "#1D3557" }, { name: "White", hex: "#FFFFFF" }], note: "Clean Riviera classic." },
+      { label: "Navy + Warm Beige", colors: [{ name: "Navy", hex: "#1D3557" }, { name: "Beige", hex: "#D9C3A3" }], note: "Boardroom to brunch staple." },
+      { label: "Navy + Terracotta", colors: [{ name: "Navy", hex: "#1D3557" }, { name: "Terracotta", hex: "#C8553D" }], note: "Unexpected warm-cool balance." },
+      { label: "Navy + Lime Pop", colors: [{ name: "Navy", hex: "#1D3557" }, { name: "Lime", hex: "#B8FF4A" }], note: "Modern sporty accent." }
+    ]
+  };
+  return curated[key] || null;
+}
+
+function buildTheoryPalettes(hex) {
+  const clean = normalizeHex(hex) || "#111111";
+  const { h, s, l } = hexToHsl(clean);
+  const isNeutral = s < 14 || l < 12 || l > 90;
+
+  return [
+    {
+      title: "Complementary",
+      tag: "HIGH HARMONY",
+      bg: "#FFE600",
+      swatches: isNeutral
+        ? [
+            { name: "Primary", hex: clean },
+            { name: "Burgundy", hex: "#6D1B30" },
+            { name: "Emerald", hex: "#127A54" },
+            { name: "Warm Cream", hex: "#FFF5E1" }
+          ]
+        : [
+            { name: "Primary", hex: clean },
+            { name: nameForHue(h + 180, s, l), hex: hslToHex(h + 180, Math.max(55, s), Math.max(36, Math.min(68, l))) },
+            { name: "Soft Tint", hex: hslToHex(h + 180, Math.max(35, s - 18), 82) },
+            { name: "Deep Anchor", hex: hslToHex(h, Math.min(75, s + 8), 22) }
+          ]
+    },
+    {
+      title: "Analogous",
+      tag: "SMOOTH FLOW",
+      bg: "#C9A7FF",
+      swatches: isNeutral
+        ? [
+            { name: "Primary", hex: clean },
+            { name: "Warm Stone", hex: "#B9AEA2" },
+            { name: "Espresso", hex: "#3D2E27" },
+            { name: "Sandstone", hex: "#E6DCCB" }
+          ]
+        : [
+            { name: "Primary", hex: clean },
+            { name: nameForHue(h + 30, s, l), hex: hslToHex(h + 30, Math.max(48, s), Math.max(34, Math.min(72, l))) },
+            { name: nameForHue(h - 30, s, l), hex: hslToHex(h - 30, Math.max(48, s), Math.max(34, Math.min(72, l))) },
+            { name: "Light Wash", hex: hslToHex(h + 15, 42, 86) }
+          ]
+    },
+    {
+      title: "Neutral Combos",
+      tag: "EFFORTLESS",
+      bg: "#B8FF4A",
+      swatches: [
+        { name: "Primary", hex: clean },
+        { name: "Crisp White", hex: "#FFFFFF" },
+        { name: "Warm Beige", hex: "#D9C3A3" },
+        { name: "Jet Black", hex: "#111111" }
+      ]
+    },
+    {
+      title: "Bold Contrast",
+      tag: "STATEMENT",
+      bg: "#FF4FA3",
+      swatches: isNeutral
+        ? [
+            { name: "Primary", hex: clean },
+            { name: "Hot Pink", hex: "#FF4FA3" },
+            { name: "Electric Gold", hex: "#FFE600" },
+            { name: "Sky Blue", hex: "#57C7FF" }
+          ]
+        : [
+            { name: "Primary", hex: clean },
+            { name: nameForHue(h + 120, 88, 56), hex: hslToHex(h + 120, 88, 56) },
+            { name: nameForHue(h + 240, 82, 54), hex: hslToHex(h + 240, 82, 54) },
+            { name: "Ink Anchor", hex: "#111111" }
+          ]
+    }
+  ];
+}
+
+/* === src/data/mockData.js === */
+/* STYLE BUDDY — Complete Mock Fashion Data & Custom Neubrutalist SVG Library */
+
+const LOOK_PHOTOS = {
+  ivory: "assets/hero-editorial.jpg",
+  quiet: "assets/look-quiet-luxury.jpg",
+  street: "assets/look-streetwear.jpg",
+  evening: "assets/look-evening.jpg",
+  weekend: "assets/look-weekend.jpg",
+  capsule: "assets/guide-capsule.jpg"
+};
+
+const OUTFIT_OPTIONS = {
+  gender: ["Male", "Female", "Unisex"],
+  occasion: ["Casual", "College", "Office", "Party", "Wedding", "Date Night", "Travel"],
+  season: ["Summer", "Winter", "Monsoon", "Spring"],
+  aesthetic: ["Streetwear", "Minimalist", "Old Money", "Y2K", "Formal", "Vintage", "Bohemian", "Sporty"],
+  clothingType: ["Western", "Traditional", "Indo-Western", "No Preference"],
+  colorPref: ["Bright", "Neutral", "Pastel", "Dark", "No Preference"]
+};
+
+const PALETTES_BY_PREF = {
+  Bright: [
+    { primary: "#FF4FA3", primaryName: "Hot Pink", secondary: "#FFE600", secondaryName: "Electric Yellow", accent: "#111111", accentName: "Jet Black" },
+    { primary: "#57C7FF", primaryName: "Sky Blue", secondary: "#B8FF4A", secondaryName: "Lime Pop", accent: "#FFFFFF", accentName: "Crisp White" },
+    { primary: "#FF7A45", primaryName: "Tangerine", secondary: "#1D4ED8", secondaryName: "Cobalt Blue", accent: "#FFFDF5", accentName: "Cream" }
+  ],
+  Neutral: [
+    { primary: "#1A1A1A", primaryName: "Charcoal", secondary: "#D9C3A3", secondaryName: "Warm Beige", accent: "#FFFFFF", accentName: "Ivory" },
+    { primary: "#6E5849", primaryName: "Espresso", secondary: "#F7F3EA", secondaryName: "Cream", accent: "#C19A6B", accentName: "Camel" },
+    { primary: "#8B8D91", primaryName: "Stone Grey", secondary: "#111111", secondaryName: "Obsidian", accent: "#E5E0D8", accentName: "Oatmeal" }
+  ],
+  Pastel: [
+    { primary: "#C9A7FF", primaryName: "Lavender", secondary: "#FFF8DC", secondaryName: "Butter Cream", accent: "#A8E6CF", accentName: "Mint" },
+    { primary: "#FFB7CE", primaryName: "Blush Pink", secondary: "#B8E1FF", secondaryName: "Baby Blue", accent: "#FFFFFF", accentName: "White" },
+    { primary: "#D8F3DC", primaryName: "Soft Sage", secondary: "#FDE2E4", secondaryName: "Peach Mist", accent: "#5E548E", accentName: "Dusty Plum" }
+  ],
+  Dark: [
+    { primary: "#111111", primaryName: "Jet Black", secondary: "#6D1B30", secondaryName: "Burgundy", accent: "#D4AF37", accentName: "Antique Gold" },
+    { primary: "#16262E", primaryName: "Midnight Teal", secondary: "#2E2E30", secondaryName: "Graphite", accent: "#127A54", accentName: "Emerald" },
+    { primary: "#1D3557", primaryName: "Cobalt Navy", secondary: "#3F2A22", secondaryName: "Dark Cocoa", accent: "#E5E7EB", accentName: "Silver" }
+  ]
+};
+
+const OUTFITS = [
+  // Streetwear
+  {
+    id: "out-sw-1",
+    title: "Concrete Boxy Fit",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "College", "Travel", "Party"],
+    seasons: ["Spring", "Winter", "Monsoon"],
+    aesthetic: "Streetwear",
+    type: "Western",
+    photo: "street",
+    topwear: "Cropped charcoal wool bomber layered over a heavyweight white boxy tee",
+    bottomwear: "Relaxed wide-leg washed slate denim with slight ankle stack",
+    footwear: "Clean off-white leather low-top court sneakers",
+    description: "An ultra-wearable urban uniform built around cropped waist volume and heavy cotton structure.",
+    why: "A boxy upper layer keeps your shoulders sharp while wide denim adds effortless movement from lectures to late-night hangs.",
+    tips: ["Leave the bomber unzipped to reveal the crisp white tee hem.", "Add chunky silver rings or a square watch to elevate the clean cuff line."],
+    bestColorMood: "Dark"
+  },
+  {
+    id: "out-sw-2",
+    title: "Neon Cargo Pulse",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "College", "Party", "Travel"],
+    seasons: ["Summer", "Spring", "Monsoon"],
+    aesthetic: "Streetwear",
+    type: "Western",
+    photo: "street",
+    topwear: "Oversized graphic drop-shoulder tee half-tucked in front",
+    bottomwear: "Parachute nylon cargo trousers with toggle ankle cuffs",
+    footwear: "Chunky retro trail runners with contrast pop sole",
+    description: "Playful street energy pairing breathable nylon drape with statement sneaker proportions.",
+    why: "Toggle cuffs stop parachute trousers from overwhelming your shoes while the relaxed tee nails off-duty attitude.",
+    tips: ["Cinch the right ankle slightly higher to spotlight your sneaker collar.", "Balance bright accents with one grounding black cap or crossbody."],
+    bestColorMood: "Bright"
+  },
+
+  // Minimalist
+  {
+    id: "out-min-1",
+    title: "Quiet Studio Column",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Office", "Casual", "Date Night", "College"],
+    seasons: ["Spring", "Summer", "Monsoon"],
+    aesthetic: "Minimalist",
+    type: "Western",
+    photo: "quiet",
+    topwear: "Architectural crisp poplin button-down with hidden placket",
+    bottomwear: "Fluid straight-leg bone-white tailored trousers",
+    footwear: "Sleek minimalist matte-black leather loafers",
+    description: "Clean monochrome restraint engineered for maximum polish with zero visual noise.",
+    why: "Tonal light layers lengthen the silhouette effortlessly, letting crisp tailoring and leather textures speak loudly.",
+    tips: ["Turn shirt cuffs back once cleanly right below the elbow.", "Pick one sculptural gold or steel piece—skip busy layering."],
+    bestColorMood: "Neutral"
+  },
+  {
+    id: "out-min-2",
+    title: "Soft Slate Uniform",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Office", "Travel", "Date Night", "Casual"],
+    seasons: ["Winter", "Spring", "Monsoon"],
+    aesthetic: "Minimalist",
+    type: "Western",
+    photo: "capsule",
+    topwear: "Fine-gauge merino crewneck knit tucked smoothly at waist",
+    bottomwear: "High-waisted pleated charcoal wool-blend trousers",
+    footwear: "Minimal almond-toe leather derbies or sleek flats",
+    description: "Gallery-ready tonal dressing built around luxurious knit drape and razor pleats.",
+    why: "A monochrome grey-to-charcoal gradient instantly signals deliberate taste without relying on logos or loud prints.",
+    tips: ["Match your belt leather strictly to your shoe tone for crisp harmony.", "Add angular sunglasses to sharpen the soft knit texture."],
+    bestColorMood: "Neutral"
+  },
+
+  // Old Money
+  {
+    id: "out-om-1",
+    title: "Riviera Cashmere Edit",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Office", "Date Night", "Casual", "Travel"],
+    seasons: ["Spring", "Winter"],
+    aesthetic: "Old Money",
+    type: "Western",
+    photo: "ivory",
+    topwear: "Ivory wool overcoat layered over fine charcoal turtleneck or cable-knit",
+    bottomwear: "Cream double-pleated wide trousers with pressed front crease",
+    footwear: "Espresso brown leather penny loafers",
+    description: "Timeless heritage tailoring steeped in creamy neutrals and impeccable drape.",
+    why: "Warm ivory paired with dark espresso creates quiet authority and rich contrast that photographs like an editorial spread.",
+    tips: ["Drape a sweater loosely over the shoulders for effortless country-club polish.", "Keep jewelry classic: slim watch, small gold hoops, or signet ring."],
+    bestColorMood: "Neutral"
+  },
+  {
+    id: "out-om-2",
+    title: "Hamptons Linen Classic",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "Date Night", "Travel", "College"],
+    seasons: ["Summer", "Spring"],
+    aesthetic: "Old Money",
+    type: "Western",
+    photo: "weekend",
+    topwear: "Relaxed striped oxford shirt layered beneath a pale knit vest",
+    bottomwear: "Tailored sand-beige linen chinos with clean cuff",
+    footwear: "Suede Belgian loafers or crisp canvas deck shoes",
+    description: "Breezy heirloom elegance designed for sunny cafés, coastal weekends, and brunch dates.",
+    why: "Breathable natural fibers hold crisp structure in warm weather while sand + pale blue always reads refined.",
+    tips: ["Leave the top two collar buttons undone for relaxed poise.", "Tote a structured tan canvas or suede bag instead of a backpack."],
+    bestColorMood: "Pastel"
+  },
+
+  // Y2K
+  {
+    id: "out-y2k-1",
+    title: "Cyber Pop Throwback",
+    genders: ["Female", "Unisex"],
+    occasions: ["Party", "College", "Casual", "Date Night"],
+    seasons: ["Spring", "Summer", "Monsoon"],
+    aesthetic: "Y2K",
+    type: "Western",
+    photo: "street",
+    topwear: "Fitted metallic-trimmed cropped zip jacket over a crisp white baby tee",
+    bottomwear: "Baggy low-rise cargo denim with subtle contrast stitching",
+    footwear: "Chunky platform white sneakers or square-toe boots",
+    description: "Early-2000s pop-star confidence remixed with crisp modern proportions.",
+    why: "Tight cropped tops paired with oversized baggy denim deliver the signature nostalgic hourglass silhouette.",
+    tips: ["Finish with angular tinted acetate sunglasses and layered silver rings.", "A sleek high ponytail or claw clip nails the throwback energy."],
+    bestColorMood: "Bright"
+  },
+  {
+    id: "out-y2k-2",
+    title: "Silver Track Remix",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Party", "College", "Casual", "Travel"],
+    seasons: ["Summer", "Spring", "Winter"],
+    aesthetic: "Y2K",
+    type: "Western",
+    photo: "evening",
+    topwear: "Boxy glossy shell windbreaker over ribbed charcoal tank",
+    bottomwear: "Wide-cut nylon parachute pants with metallic toggle details",
+    footwear: "Chunky silver-and-white Y2K mesh runners",
+    description: "Futuristic club-meets-campus styling loaded with playful shine and street volume.",
+    why: "Mixing matte ribbed cotton beneath slick tech nylon creates instant depth even inside a tight color palette.",
+    tips: ["Let chunky sneaker tongues sit cleanly beneath the gathered cuff.", "Pair with wrap-around shades for pure music-video attitude."],
+    bestColorMood: "Pastel"
+  },
+
+  // Formal
+  {
+    id: "out-fm-1",
+    title: "Sharp Gallery Tailoring",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Office", "Date Night", "Party", "Wedding"],
+    seasons: ["Winter", "Spring", "Monsoon"],
+    aesthetic: "Formal",
+    type: "Western",
+    photo: "ivory",
+    topwear: "Structured single-breasted blazer over a sleek fine-gauge turtleneck",
+    bottomwear: "High-rise tailored wool trousers with crisp center break",
+    footwear: "Polished black or espresso leather penny loafers",
+    description: "Decisive modern tailoring softened with tactile knitwear instead of stiff shirting.",
+    why: "Clean shoulder geometry frames your posture immediately while fluid trousers elongate without stiffness.",
+    tips: ["Button only the top blazer fastening when standing.", "Swap in a bold pocket square or sculptural brooch for evening events."],
+    bestColorMood: "Neutral"
+  },
+  {
+    id: "out-fm-2",
+    title: "Midnight Column Edit",
+    genders: ["Female", "Unisex"],
+    occasions: ["Party", "Date Night", "Wedding", "Office"],
+    seasons: ["Winter", "Spring", "Summer"],
+    aesthetic: "Formal",
+    type: "Western",
+    photo: "evening",
+    topwear: "Tailored draped black bodice or structured asymmetric top",
+    bottomwear: "Floor-skimming wide-leg tailored crepe trousers",
+    footwear: "Minimalist metallic heels or pointed ankle-strap flats",
+    description: "Restrained architectural glamour that commands candlelit rooms without heavy sparkle.",
+    why: "An unbroken dark vertical line stretches your frame and shifts focus directly onto metallic jewelry and collarbone lines.",
+    tips: ["Opt for slick-back hair to spotlight statement gold drop earrings.", "Carry a compact geometric clutch rather than an oversized tote."],
+    bestColorMood: "Dark"
+  },
+  {
+    id: "out-fm-3",
+    title: "Boardroom Poplin Crisp",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Office", "Date Night", "College"],
+    seasons: ["Summer", "Spring", "Monsoon"],
+    aesthetic: "Formal",
+    type: "Western",
+    photo: "quiet",
+    topwear: "Crisp cotton poplin button-down with French-turned cuffs",
+    bottomwear: "Straight-cut ankle-length trousers with sleek leather belt",
+    footwear: "Minimal almond-toe leather derbies or pointed loafers",
+    description: "Sharp weekday dressing that moves seamlessly from morning decks to evening dinners.",
+    why: "Open collars and neat cuffed sleeves inject airiness into tailoring so you look composed, never rigid.",
+    tips: ["Use a slim leather belt with a clean brushed buckle to anchor the tuck.", "Keep a steel square watch visible above the rolled cuff."],
+    bestColorMood: "Neutral"
+  },
+
+  // Vintage
+  {
+    id: "out-vt-1",
+    title: "90s Campus Cashmere",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["College", "Casual", "Travel", "Date Night"],
+    seasons: ["Winter", "Spring", "Monsoon"],
+    aesthetic: "Vintage",
+    type: "Western",
+    photo: "weekend",
+    topwear: "Slouchy heather-grey crewneck knit layered over a peeking white tee",
+    bottomwear: "Vintage mid-rise straight-leg indigo denim",
+    footwear: "Burnished chocolate suede ankle boots",
+    description: "Timeless café-crawl nostalgia powered by rich knit texture and authentic washed denim.",
+    why: "A crisp half-inch of white cotton at the neckline wakes up soft knitwear and balances classic straight denim.",
+    tips: ["Carry a roomy suede or canvas shoulder tote for authentic 90s charm.", "Pair with tortoise-shell shades and warm gold bands."],
+    bestColorMood: "Neutral"
+  },
+  {
+    id: "out-vt-2",
+    title: "Retro Riviera Camp Shirt",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "Date Night", "Travel", "Party"],
+    seasons: ["Summer", "Spring"],
+    aesthetic: "Vintage",
+    type: "Western",
+    photo: "quiet",
+    topwear: "Textured camp-collar knit shirt worn loosely half-tucked",
+    bottomwear: "High-waisted pleated linen-blend trousers",
+    footwear: "Woven tan leather loafers or vintage suede mules",
+    description: "Mid-century vacation ease sharp enough for rooftop cocktails and Sunday markets.",
+    why: "Open camp collars relax shoulder tension while high pleats define the waist cleanly in warm weather.",
+    tips: ["Layer a dainty curb chain right along the open collar V.", "Try pastel sage, butter cream, or terracotta for authentic retro charm."],
+    bestColorMood: "Pastel"
+  },
+
+  // Bohemian
+  {
+    id: "out-bh-1",
+    title: "Artisanal Earth Layer",
+    genders: ["Female", "Unisex"],
+    occasions: ["Casual", "Travel", "Date Night", "College"],
+    seasons: ["Summer", "Spring", "Monsoon"],
+    aesthetic: "Bohemian",
+    type: "Western",
+    photo: "quiet",
+    topwear: "Billowy embroidered cotton-linen blouse with tie-front detail",
+    bottomwear: "Tiered breezy culottes or flowing wide-cut maxi skirt",
+    footwear: "Braided tan leather flat sandals",
+    description: "Free-spirited drape rooted in breathable natural weaves and warm handcrafted textures.",
+    why: "Airy volume keeps you cool while tactile stitching and tan leather create rich warmth with zero loud clutter.",
+    tips: ["Stack layered gold necklaces and enamel rings for sunlit sparkle.", "Finish with messy waves or a soft high bun."],
+    bestColorMood: "Pastel"
+  },
+  {
+    id: "out-bh-2",
+    title: "Desert Fringe Roamer",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Travel", "Casual", "Party", "College"],
+    seasons: ["Spring", "Summer", "Winter"],
+    aesthetic: "Bohemian",
+    type: "Western",
+    photo: "weekend",
+    topwear: "Woven patterned open overshirt layered over relaxed ivory tee",
+    bottomwear: "Wide-cut washed ecru canvas trousers",
+    footwear: "Distressed suede ankle boots or woven leather slides",
+    description: "Festival-ready wandering polish combining handcrafted prints with crisp off-white ease.",
+    why: "Grounding bold woven textures with calm ivory bottoms keeps your look expressive yet cleanly balanced.",
+    tips: ["Roll overshirt sleeves to expose woven bracelets and stacked rings.", "Pair with oversized rounded sunglasses."],
+    bestColorMood: "Bright"
+  },
+
+  // Sporty
+  {
+    id: "out-sp-1",
+    title: "Track Club Minimal",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "College", "Travel"],
+    seasons: ["Summer", "Spring", "Monsoon", "Winter"],
+    aesthetic: "Sporty",
+    type: "Western",
+    photo: "street",
+    topwear: "Half-zip technical pullover layered over a crisp ribbed tee",
+    bottomwear: "Relaxed side-stripe track pants or structured knit joggers",
+    footwear: "Sculpted lifestyle running sneakers with contrast laces",
+    description: "Off-duty athletic energy styled sharp enough for airport lounges and iced-coffee runs.",
+    why: "Clean vertical side-striping draws the eye downward for instant height while breathable layers handle weather shifts.",
+    tips: ["Pop a washed twill dad cap to frame the athletic neckline.", "Zip halfway down to keep the silhouette light and layered."],
+    bestColorMood: "Bright"
+  },
+  {
+    id: "out-sp-2",
+    title: "Courtside Prep Remix",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "College", "Travel", "Date Night"],
+    seasons: ["Spring", "Summer"],
+    aesthetic: "Sporty",
+    type: "Western",
+    photo: "capsule",
+    topwear: "Crisp relaxed knit polo paired with a lightweight wind vest",
+    bottomwear: "Tailored wide cotton shorts or cuffed relaxed chinos",
+    footwear: "Retro white court sneakers with ribbed crew socks",
+    description: "Tennis-club freshness elevated with youthful street ease and vibrant color accents.",
+    why: "Structured polo collars bridge sporty comfort with smart-casual polish effortlessly.",
+    tips: ["Pull ribbed white socks up 2 inches above the sneaker collar.", "Add bright pop accents through a crossbody bag or cap."],
+    bestColorMood: "Bright"
+  },
+
+  // Traditional
+  {
+    id: "out-tr-1",
+    title: "Festive Silk Kurta Set",
+    genders: ["Female", "Unisex"],
+    occasions: ["Wedding", "Party", "Date Night"],
+    seasons: ["Winter", "Spring", "Summer", "Monsoon"],
+    aesthetic: "Formal",
+    type: "Traditional",
+    photo: "evening",
+    topwear: "Chanderi silk straight kurta with delicate zari border trim",
+    bottomwear: "Matching tapered silk palazzos with crisp side slits",
+    footwear: "Hand-embroidered metallic juttis or block-heel kolhapuris",
+    description: "Luminous heritage tailoring that balances regal craft with effortless all-night comfort.",
+    why: "A monochrome silk kurta + palazzo elongates vertically while metallic borders catch candlelit glow.",
+    tips: ["Choose statement molten drop earrings to frame an updo or messy bun.", "Skip heavy necklaces when neckline embroidery shines."],
+    bestColorMood: "Bright"
+  },
+  {
+    id: "out-tr-2",
+    title: "Bandhgala Heritage Edit",
+    genders: ["Male", "Unisex"],
+    occasions: ["Wedding", "Party", "Formal"],
+    seasons: ["Winter", "Spring"],
+    aesthetic: "Old Money",
+    type: "Traditional",
+    photo: "ivory",
+    topwear: "Tailored raw-silk Bandhgala jacket with antique brass buttons",
+    bottomwear: "Slim pleated ivory churidar or crisp tailored trousers",
+    footwear: "Polished tan leather mojaris or double-monk straps",
+    description: "Crisp structured royalty updated with clean tonal restraint and sharp modern fit.",
+    why: "The high mandarin collar frames posture decisively and replaces ties with timeless festive authority.",
+    tips: ["Add a crisp ivory pocket square folded straight for minimal poise.", "Pair with a classic square leather-strap watch."],
+    bestColorMood: "Dark"
+  },
+  {
+    id: "out-tr-3",
+    title: "Handloom Kurta Breeze",
+    genders: ["Male", "Female", "Unisex"],
+    occasions: ["Casual", "College", "Travel", "Office"],
+    seasons: ["Summer", "Spring", "Monsoon"],
+    aesthetic: "Bohemian",
+    type: "Traditional",
+    photo: "quiet",
+    topwear: "Hand-loomed relaxed cotton kurta with neatly rolled sleeves",
+    bottomwear: "Breathable ivory linen drawstring trousers",
+    footwear: "Minimal tan leather kolhapuri sandals",
+    description: "Sun-ready artisan simplicity designed for hot commutes, campus days, and Sunday brunches.",
+    why: "Pure handloom cotton lets air flow freely while crisp white bottoms brighten the entire silhouette.",
+    tips: ["Pair with angular shades and a woven tote for modern fusion charm.", "Roll sleeves cleanly to the mid-forearm."],
+    bestColorMood: "Pastel"
+  },
+
+  // Indo-Western
+  {
+    id: "out-iw-1",
+    title: "Blazer Over Drape Fusion",
+    genders: ["Female", "Unisex"],
+    occasions: ["Wedding", "Party", "Date Night", "Office"],
+    seasons: ["Winter", "Spring", "Monsoon"],
+    aesthetic: "Minimalist",
+    type: "Indo-Western",
+    photo: "evening",
+    topwear: "Cropped structured blazer worn over an embroidered silk bustier",
+    bottomwear: "High-waisted pleated dhoti drape trousers",
+    footwear: "Sleek metallic block heels or pointed ankle mules",
+    description: "High-impact East-meets-West tailoring crafted for cocktail receptions and creative nights.",
+    why: "Sharp western shoulders frame fluid draped lowers, giving traditional silhouettes bold modern bite.",
+    tips: ["Cinch a wide geometric belt right across the blazer waist for sharp shape.", "Go slick-back on hair to highlight clean architectural lines."],
+    bestColorMood: "Dark"
+  },
+  {
+    id: "out-iw-2",
+    title: "Nehru Jacket Street Remix",
+    genders: ["Male", "Unisex"],
+    occasions: ["Party", "Wedding", "College", "Date Night"],
+    seasons: ["Spring", "Winter", "Monsoon"],
+    aesthetic: "Streetwear",
+    type: "Indo-Western",
+    photo: "weekend",
+    topwear: "Structured linen Nehru waistcoat layered over a crisp relaxed shirt",
+    bottomwear: "Tapered cropped chinos or dark relaxed selvedge denim",
+    footwear: "Suede chelsea boots or sleek minimal leather sneakers",
+    description: "Festive polish stripped of stiffness—sharp enough for sangeet nights and creative dinners.",
+    why: "Pairing a mandarin vest with cropped modern lowers bridges heritage craft with youthful street ease.",
+    tips: ["Leave the bottom button of your Nehru jacket undone for fluid movement.", "Layer a clean watch with a subtle ring stack."],
+    bestColorMood: "Neutral"
+  },
+  {
+    id: "out-iw-3",
+    title: "Mirror-Work Denim Edit",
+    genders: ["Female", "Male", "Unisex"],
+    occasions: ["College", "Casual", "Travel", "Party"],
+    seasons: ["Summer", "Spring", "Monsoon"],
+    aesthetic: "Y2K",
+    type: "Indo-Western",
+    photo: "street",
+    topwear: "Cropped block-print or mirror-work cotton tunic top",
+    bottomwear: "Baggy straight-leg vintage denim with raw ankle hem",
+    footwear: "Chunky white platform sneakers or embellished slides",
+    description: "Playful everyday fusion that turns heirloom craft into your coolest weekend flex.",
+    why: "Grounding intricate artisan tops with familiar vintage denim keeps the whole outfit youthful and effortless.",
+    tips: ["Mix chunky metallic hoops with a playful colorful crossbody bag.", "A textured wolf cut or messy bun amplifies the cool-kid energy."],
+    bestColorMood: "Bright"
+  }
+];
+
+const COLOR_PRESETS = [
+  { name: "Jet Black", hex: "#111111" },
+  { name: "Warm Ivory", hex: "#F7F3EA" },
+  { name: "Hot Pink", hex: "#FF4FA3" },
+  { name: "Electric Yellow", hex: "#FFE600" },
+  { name: "Lavender", hex: "#C9A7FF" },
+  { name: "Sky Blue", hex: "#57C7FF" },
+  { name: "Emerald Green", hex: "#127A54" },
+  { name: "Burgundy", hex: "#6D1B30" },
+  { name: "Warm Beige", hex: "#D9C3A3" },
+  { name: "Cobalt Navy", hex: "#1D3557" },
+  { name: "Terracotta", hex: "#C8553D" },
+  { name: "Lime Green", hex: "#B8FF4A" }
+];
+
+const HAIRSTYLES = [
+  {
+    id: "hair-messy-bun",
+    name: "Messy Bun",
+    lengths: ["Medium", "Long"],
+    textures: ["Wavy", "Curly", "Straight"],
+    occasions: ["Casual", "Party", "Wedding"],
+    style: "Trendy",
+    bg: "#FFE600",
+    shape: "messy_bun",
+    description: "Effortless high gathered knot with soft face-framing tendrils.",
+    why: "Opens up the neckline and collar so bold jackets, statement earrings, or high kurtas stay center stage.",
+    bestOccasion: "Casual & Daytime Events"
+  },
+  {
+    id: "hair-curtain-bangs",
+    name: "Curtain Bangs",
+    lengths: ["Medium", "Long"],
+    textures: ["Straight", "Wavy"],
+    occasions: ["Casual", "Party", "Formal"],
+    style: "Trendy",
+    bg: "#FF8BC2",
+    shape: "curtain_bangs",
+    description: "Soft center-parted fringe swooping gracefully along the cheekbones.",
+    why: "Adds instant retro warmth that pairs seamlessly with vintage denim, Y2K silhouettes, and tailored blazers.",
+    bestOccasion: "College & Date Night"
+  },
+  {
+    id: "hair-slick-back",
+    name: "Slick Back",
+    lengths: ["Short", "Medium", "Long"],
+    textures: ["Straight", "Wavy", "Curly", "Coily"],
+    occasions: ["Formal", "Party", "Wedding"],
+    style: "Edgy",
+    bg: "#57C7FF",
+    shape: "slick_back",
+    description: "Sculpted high-shine brushed-back finish with crisp architectural symmetry.",
+    why: "Zero visual clutter lets sharp shoulders, metallic cuffs, and bold eyewear command immediate attention.",
+    bestOccasion: "Formal & Evening Parties"
+  },
+  {
+    id: "hair-layered-waves",
+    name: "Layered Waves",
+    lengths: ["Medium", "Long"],
+    textures: ["Wavy", "Straight", "Curly"],
+    occasions: ["Party", "Wedding", "Casual", "Formal"],
+    style: "Elegant",
+    bg: "#C9A7FF",
+    shape: "layered_waves",
+    description: "Cascading feathered layers styled into bouncy, light-catching S-waves.",
+    why: "Brings soft romantic motion that balances tailored trousers, Indo-Western drapes, and bohemian layers.",
+    bestOccasion: "Weddings & Date Night"
+  },
+  {
+    id: "hair-textured-crop",
+    name: "Textured Crop",
+    lengths: ["Short"],
+    textures: ["Straight", "Wavy", "Curly", "Coily"],
+    occasions: ["Casual", "Formal", "Party"],
+    style: "Edgy",
+    bg: "#B8FF4A",
+    shape: "textured_crop",
+    description: "Sharp tapered sides topped with choppy, piecey forward texture.",
+    why: "Clean geometry anchors boxy streetwear jackets, crisp poplin shirts, and athletic half-zips effortlessly.",
+    bestOccasion: "Everyday & Streetwear"
+  },
+  {
+    id: "hair-high-ponytail",
+    name: "High Ponytail",
+    lengths: ["Medium", "Long"],
+    textures: ["Straight", "Wavy", "Curly", "Coily"],
+    occasions: ["Party", "Casual", "Formal", "Wedding"],
+    style: "Classic",
+    bg: "#FF9B71",
+    shape: "high_ponytail",
+    description: "Snatched crown lift with sleek wrapped base and dynamic swing.",
+    why: "Creates an instant sculpted profile while keeping sporty layers, Y2K tops, and hoops looking razor sharp.",
+    bestOccasion: "Parties & Smart-Casual"
+  },
+  {
+    id: "hair-wolf-cut",
+    name: "Wolf Cut",
+    lengths: ["Short", "Medium", "Long"],
+    textures: ["Wavy", "Curly", "Straight"],
+    occasions: ["Casual", "Party"],
+    style: "Edgy",
+    bg: "#FFD166",
+    shape: "wolf_cut",
+    description: "Voluminous shaggy crown tapering into rebellious feathered ends.",
+    why: "Built for personality—amplifies vintage graphic tees, wide cargo denim, and chunky statement sneakers.",
+    bestOccasion: "Concerts & Streetwear Days"
+  },
+  {
+    id: "hair-classic-bob",
+    name: "Classic Bob",
+    lengths: ["Short", "Medium"],
+    textures: ["Straight", "Wavy", "Coily"],
+    occasions: ["Formal", "Casual", "Wedding", "Party"],
+    style: "Classic",
+    bg: "#A8E6CF",
+    shape: "classic_bob",
+    description: "Blunt chin-to-collarbone cut with clean line and effortless bounce.",
+    why: "Frames jawlines with editorial precision, making minimalist monochrome and Old Money coats feel runway ready.",
+    bestOccasion: "Office & Evening Dinners"
+  }
+];
+
+const ACCESSORY_CATEGORIES = [
+  "All", "Watches", "Necklaces", "Earrings", "Rings", "Sunglasses", "Handbags", "Belts", "Caps", "Shoes"
+];
+
+const ACCESSORIES = [
+  { id: "acc-watch-1", category: "Watches", name: "Chunky Square Chrono", bg: "#57C7FF", icon: "watch", description: "Brushed steel square dial with retro link strap and crisp indices.", why: "Adds decisive structure to bare wrists when sleeves are rolled or cropped." },
+  { id: "acc-watch-2", category: "Watches", name: "Slim Gold Tank Watch", bg: "#FFE600", icon: "watch", description: "Minimal rectangular dial paired with supple espresso leather strap.", why: "Instantly elevates Old Money knitwear, formal coats, and Bandhgala cuffs." },
+  { id: "acc-necklace-1", category: "Necklaces", name: "Layered Sculptural Chain", bg: "#FFE600", icon: "necklace", description: "Dual-tier gold curb chain with a smooth organic pendant drop.", why: "Fills open poplin collars, V-necks, and crew tees with clean focal polish." },
+  { id: "acc-necklace-2", category: "Necklaces", name: "Chunky Pearl Toggle", bg: "#C9A7FF", icon: "necklace", description: "Freshwater-style pearls meeting a bold modern silver T-bar clasp.", why: "Bridges streetwear edge and Y2K nostalgia right across your collarbone." },
+  { id: "acc-earrings-1", category: "Earrings", name: "Molten Gold Drop Hoops", bg: "#FF8BC2", icon: "earrings", description: "Lightweight tubular teardrop hoops with mirror-polished shine.", why: "Catches warm evening light and frames swept-up hair like buns or slick backs." },
+  { id: "acc-earrings-2", category: "Earrings", name: "Geometric Silver Cuffs", bg: "#57C7FF", icon: "earrings", description: "Architectural ear-hugging hoops with crisp flattened edges.", why: "Brings clean minimalist polish to cropped hair and dark evening looks." },
+  { id: "acc-rings-1", category: "Rings", name: "Bold Enamel Signet Stack", bg: "#C9A7FF", icon: "rings", description: "Brushed metal bands paired with a vibrant pop-color signet ring.", why: "Turns minimal monochrome outfits playful right at your fingertips." },
+  { id: "acc-rings-2", category: "Rings", name: "Sculpted Chunky Band Set", bg: "#B8FF4A", icon: "rings", description: "Stackable wavy silver and gold mixed-metal statement bands.", why: "Makes effortless coordination possible across watches, chains, and bags." },
+  { id: "acc-shades-1", category: "Sunglasses", name: "Angular Acetate Shades", bg: "#B8FF4A", icon: "sunglasses", description: "Thick-rimmed geometric cat-eye frames with dark UV400 lenses.", why: "Injects instant editorial attitude into even a plain white tee and denim." },
+  { id: "acc-shades-2", category: "Sunglasses", name: "Tinted Y2K Shield Frames", bg: "#FF8BC2", icon: "sunglasses", description: "Sleek lightweight tinted frames with crisp wrap-around curves.", why: "Completes streetwear, festival boho, and futuristic Y2K silhouettes." },
+  { id: "acc-bag-1", category: "Handbags", name: "Structured Colorblock Tote", bg: "#FF9B71", icon: "handbag", description: "Boxy architectural top-handle bag with bold contrast piping.", why: "Anchors loose silhouettes and carries daily essentials without losing shape." },
+  { id: "acc-bag-2", category: "Handbags", name: "Slouchy Suede Shoulder Bag", bg: "#FFD166", icon: "handbag", description: "Soft crescent carryall crafted in rich warm suede texture.", why: "Adds relaxed 90s vintage charm to denim, kurtas, and oversized knits." },
+  { id: "acc-belt-1", category: "Belts", name: "Wide Buckle Statement Belt", bg: "#FFD166", icon: "belt", description: "Supple matte leather strap topped with an oversized geometric buckle.", why: "Defines your waist cleanly over blazers, wide trousers, and drapes." },
+  { id: "acc-belt-2", category: "Belts", name: "Braided Espresso Leather", bg: "#A8E6CF", icon: "belt", description: "Textured hand-woven strap finished with brushed antique brass.", why: "Adds subtle heritage detail to pleated linen trousers and casual chinos." },
+  { id: "acc-cap-1", category: "Caps", name: "Washed Twill Dad Cap", bg: "#A8E6CF", icon: "cap", description: "Unstructured six-panel cotton cap with crisp tonal stitched brim.", why: "De-formalizes structured blazers and nails effortless Sunday balance." },
+  { id: "acc-cap-2", category: "Caps", name: "Colorblock Street Beanie", bg: "#C9A7FF", icon: "cap", description: "Rib-knit cuffed silhouette with loud contrast pop stitching.", why: "Injects playful winter texture into boxy outerwear and wide cargos." },
+  { id: "acc-shoes-1", category: "Shoes", name: "Platform Lug Loafers", bg: "#FF4FA3", icon: "shoes", description: "Glossy penny loafers grounded on a chunky contrast tread sole.", why: "Elevates both wide trousers and ribbed crew socks with bold height." },
+  { id: "acc-shoes-2", category: "Shoes", name: "Retro Suede Court Kicks", bg: "#57C7FF", icon: "shoes", description: "Low-profile gum-sole trainers finished in crisp cream and pop trim.", why: "Bridges sporty, streetwear, vintage, and smart-casual outfits seamlessly." }
+];
+
+function getHairSVG(shape) {
+  const stroke = "#111111";
+  const hair = "#1C1A19";
+  const skin = "#F3C8AE";
+  const baseHead = `<ellipse cx="100" cy="112" rx="34" ry="42" fill="${skin}" stroke="${stroke}" stroke-width="4"/>
+    <path d="M88 128 Q100 137 112 128" fill="none" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="88" cy="108" r="3" fill="${stroke}"/><circle cx="112" cy="108" r="3" fill="${stroke}"/>
+    <path d="M72 156 Q100 176 128 156 L142 192 H58 Z" fill="#FFFFFF" stroke="${stroke}" stroke-width="4"/>`;
+  const styles = {
+    messy_bun: `<circle cx="100" cy="48" r="24" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <path d="M82 36 Q100 22 118 38" fill="none" stroke="#555" stroke-width="3" stroke-linecap="round"/>
+      <path d="M64 102 Q66 56 100 58 Q134 56 136 102 Q122 80 100 78 Q78 80 64 102 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      ${baseHead}
+      <path d="M68 96 Q60 118 70 136" fill="none" stroke="${hair}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M132 96 Q140 118 130 136" fill="none" stroke="${hair}" stroke-width="4" stroke-linecap="round"/>
+      <path d="M64 102 Q66 64 100 66 Q134 64 136 102 Q118 82 100 84 Q82 82 64 102 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>`,
+    curtain_bangs: `<path d="M52 174 Q42 84 100 56 Q158 84 148 174 Q130 184 126 154 H74 Q70 184 52 174 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      ${baseHead}
+      <path d="M100 62 Q82 96 60 114 Q62 72 100 62 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <path d="M100 62 Q118 96 140 114 Q138 72 100 62 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>`,
+    slick_back: `<path d="M62 106 Q58 54 100 52 Q142 54 138 106 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      ${baseHead}
+      <path d="M64 100 Q64 56 100 56 Q136 56 136 100 Q120 74 100 72 Q80 74 64 100 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <path d="M84 64 Q92 60 98 66 M104 64 Q112 60 118 66" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round"/>`,
+    layered_waves: `<path d="M48 186 Q34 150 50 116 Q42 64 100 54 Q158 64 150 116 Q166 150 152 186 Q128 192 122 150 H78 Q72 192 48 186 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      ${baseHead}
+      <path d="M62 102 Q74 60 100 64 Q126 60 138 102 Q116 74 100 80 Q84 74 62 102 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <path d="M56 130 Q46 148 58 166 M144 130 Q154 148 142 166" fill="none" stroke="#666" stroke-width="3" stroke-linecap="round"/>`,
+    textured_crop: `${baseHead}
+      <path d="M62 106 L58 76 L72 64 L84 52 L102 58 L118 48 L134 62 L144 82 L136 108 L128 84 L112 80 L98 92 L82 78 L70 90 Z" fill="${hair}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`,
+    high_ponytail: `<path d="M116 48 Q166 44 164 140 Q146 136 136 92 Q128 66 112 62 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <rect x="104" y="42" width="22" height="14" rx="6" fill="#FFFFFF" stroke="${stroke}" stroke-width="3"/>
+      ${baseHead}
+      <path d="M64 100 Q64 56 100 54 Q136 56 136 100 Q118 76 100 74 Q82 76 64 100 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>`,
+    wolf_cut: `<path d="M40 176 L58 142 L44 128 L60 98 L54 68 L84 52 L102 44 L120 54 L148 70 L140 100 L158 128 L142 144 L160 176 Q130 184 122 148 H78 Q70 184 40 176 Z" fill="${hair}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
+      ${baseHead}
+      <path d="M64 96 L78 72 L94 94 L106 70 L122 94 L136 74 L136 102 Q100 76 64 102 Z" fill="${hair}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`,
+    classic_bob: `<path d="M54 148 Q50 60 100 56 Q150 60 146 148 Q128 156 118 148 H82 Q72 156 54 148 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      ${baseHead}
+      <path d="M62 104 Q66 64 100 64 Q134 64 138 104 Q118 82 100 84 Q82 82 62 104 Z" fill="${hair}" stroke="${stroke}" stroke-width="4"/>
+      <path d="M58 144 L76 148 M124 148 L142 144" fill="none" stroke="${stroke}" stroke-width="4" stroke-linecap="round"/>`
+  };
+  return `<svg viewBox="0 0 200 192" xmlns="http://www.w3.org/2000/svg" class="h-full w-auto" aria-hidden="true">${styles[shape] || styles.classic_bob}</svg>`;
+}
+
+function getAccessorySVG(icon) {
+  const s = "#111111";
+  const icons = {
+    watch: `<rect x="76" y="20" width="48" height="140" rx="10" fill="#FFFFFF" stroke="${s}" stroke-width="5"/>
+      <rect x="64" y="54" width="72" height="72" rx="12" fill="#FFE600" stroke="${s}" stroke-width="5"/>
+      <rect x="136" y="82" width="12" height="16" rx="3" fill="${s}"/>
+      <line x1="100" y1="90" x2="100" y2="68" stroke="${s}" stroke-width="5" stroke-linecap="round"/>
+      <line x1="100" y1="90" x2="118" y2="96" stroke="${s}" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="100" cy="90" r="5" fill="${s}"/>`,
+    necklace: `<path d="M44 36 Q100 148 156 36" fill="none" stroke="${s}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M56 36 Q100 120 144 36" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="100" cy="116" r="18" fill="#FF4FA3" stroke="${s}" stroke-width="5"/>
+      <circle cx="100" cy="116" r="6" fill="#FFE600" stroke="${s}" stroke-width="3"/>`,
+    earrings: `<circle cx="72" cy="54" r="10" fill="#FFFFFF" stroke="${s}" stroke-width="5"/>
+      <path d="M72 64 C46 92 48 142 72 142 C96 142 98 92 72 64 Z" fill="#FFE600" stroke="${s}" stroke-width="5"/>
+      <circle cx="128" cy="54" r="10" fill="#FFFFFF" stroke="${s}" stroke-width="5"/>
+      <path d="M128 64 C102 92 104 142 128 142 C152 142 154 92 128 64 Z" fill="#FFE600" stroke="${s}" stroke-width="5"/>`,
+    rings: `<ellipse cx="78" cy="108" rx="34" ry="26" fill="none" stroke="${s}" stroke-width="10"/>
+      <ellipse cx="78" cy="108" rx="34" ry="26" fill="none" stroke="#FFFFFF" stroke-width="4"/>
+      <rect x="64" y="64" width="28" height="22" rx="6" fill="#FF4FA3" stroke="${s}" stroke-width="5"/>
+      <ellipse cx="126" cy="96" rx="28" ry="22" fill="none" stroke="${s}" stroke-width="10"/>
+      <ellipse cx="126" cy="96" rx="28" ry="22" fill="none" stroke="#FFE600" stroke-width="4"/>`,
+    sunglasses: `<path d="M26 74 H174 L164 118 Q138 134 112 114 L106 94 H94 L88 114 Q62 134 36 118 Z" fill="${s}" stroke="${s}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M40 84 H84 L80 108 Q60 120 44 108 Z" fill="#57C7FF" stroke="#FFFFFF" stroke-width="3"/>
+      <path d="M116 84 H160 L156 108 Q136 120 120 108 Z" fill="#57C7FF" stroke="#FFFFFF" stroke-width="3"/>
+      <line x1="50" y1="88" x2="62" y2="108" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>`,
+    handbag: `<path d="M72 74 V48 Q72 28 100 28 Q128 28 128 48 V74" fill="none" stroke="${s}" stroke-width="6"/>
+      <rect x="38" y="68" width="124" height="84" rx="8" fill="#FFFFFF" stroke="${s}" stroke-width="5"/>
+      <path d="M38 100 H162" stroke="${s}" stroke-width="5"/>
+      <rect x="88" y="90" width="24" height="22" rx="4" fill="#FFE600" stroke="${s}" stroke-width="4"/>`,
+    belt: `<rect x="20" y="72" width="160" height="36" rx="6" fill="${s}" stroke="${s}" stroke-width="4"/>
+      <rect x="76" y="60" width="48" height="60" rx="8" fill="#FFE600" stroke="${s}" stroke-width="5"/>
+      <rect x="88" y="74" width="24" height="32" rx="4" fill="#FFFFFF" stroke="${s}" stroke-width="4"/>
+      <circle cx="144" cy="90" r="4" fill="#FFFFFF"/><circle cx="160" cy="90" r="4" fill="#FFFFFF"/>`,
+    cap: `<path d="M36 112 Q36 52 100 52 Q156 52 156 112 Z" fill="#FFFFFF" stroke="${s}" stroke-width="5"/>
+      <path d="M100 52 V112" stroke="${s}" stroke-width="4"/>
+      <path d="M28 112 H178 Q170 128 120 126 H28 Z" fill="${s}" stroke="${s}" stroke-width="5" stroke-linejoin="round"/>
+      <circle cx="100" cy="48" r="7" fill="#FF4FA3" stroke="${s}" stroke-width="4"/>`,
+    shoes: `<path d="M30 112 L42 66 H84 L108 92 Q144 96 172 114 V136 H30 Z" fill="${s}" stroke="${s}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M28 136 H174 V152 H146 L140 144 H126 L120 152 H84 L78 144 H62 L56 152 H28 Z" fill="#FFE600" stroke="${s}" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="74" y="88" width="26" height="10" rx="3" fill="#FFFFFF" stroke="${s}" stroke-width="3"/>`
+  };
+  return `<svg viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" class="h-full w-auto" aria-hidden="true">${icons[icon] || icons.handbag}</svg>`;
+}
+
+/* === src/components/UI.jsx === */
+function Sticker({ children, color = "pink", tilt = "", className = "" }) {
+  const colors = {
+    pink: "bg-pop-pink text-ink",
+    yellow: "bg-pop-yellow text-ink",
+    lime: "bg-pop-lime text-ink",
+    sky: "bg-pop-sky text-ink",
+    lavender: "bg-pop-lavender text-ink",
+    black: "bg-ink text-pop-yellow",
+    white: "bg-white text-ink"
+  };
+  const tilts = {
+    left: "-rotate-2",
+    right: "rotate-2",
+    "": ""
+  };
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-3 py-1 border-[2.5px] border-ink rounded shadow-nb-sm font-display text-[11px] tracking-[0.08em] uppercase leading-tight ${colors[color] || colors.yellow} ${tilts[tilt] || ""} ${className}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function NbButton({
+  children,
+  variant = "yellow",
+  size = "md",
+  className = "",
+  full = false,
+  ...props
+}) {
+  const variants = {
+    yellow: "bg-pop-yellow text-ink",
+    pink: "bg-pop-pink text-ink",
+    lime: "bg-pop-lime text-ink",
+    sky: "bg-pop-sky text-ink",
+    lavender: "bg-pop-lavender text-ink",
+    white: "bg-white text-ink",
+    black: "bg-ink text-pop-yellow"
+  };
+  const sizes = {
+    sm: "px-3.5 py-2 text-xs",
+    md: "px-5 py-3 text-sm",
+    lg: "px-7 py-3.5 text-[15px]"
+  };
+  return (
+    <button
+      {...props}
+      className={`inline-flex items-center justify-center gap-2 border-[3px] border-ink rounded shadow-nb font-bold uppercase tracking-wider transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-nb-xs disabled:opacity-60 disabled:pointer-events-none ${variants[variant] || variants.yellow} ${sizes[size] || sizes.md} ${full ? "w-full" : ""} ${className}`}
+    >
+      {children}
+    </button>
+  );
+}
+
+function SectionHeader({ badge, badgeColor = "pink", title, lead }) {
+  return (
+    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-9">
+      <div>
+        <Sticker color={badgeColor}>{badge}</Sticker>
+        <h2 className="mt-3 font-display text-[clamp(2rem,4.2vw,3.4rem)] leading-[0.98] uppercase tracking-tight">
+          {title}
+        </h2>
+      </div>
+      {lead && <p className="max-w-[440px] text-[15.5px] font-medium leading-relaxed">{lead}</p>}
+    </div>
+  );
+}
+
+function LoadingOutfitCard() {
+  return (
+    <div className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden">
+      <div className="px-5 py-4 bg-pop-yellow border-b-[4px] border-ink flex items-center justify-between">
+        <div className="flex items-center gap-2 font-display text-lg uppercase">
+          <Loader2 className="w-5 h-5 animate-spin" />
+          <span>Styling Your Look...</span>
+        </div>
+        <Sticker color="black">
+          <Sparkles className="w-3.5 h-3.5" />
+          MIXING
+        </Sticker>
+      </div>
+      <div className="p-6 space-y-4">
+        <div className="grid sm:grid-cols-[220px_1fr] gap-5">
+          <div className="h-64 rounded border-[3px] border-ink bg-tint-lavender animate-pulse flex items-center justify-center font-display text-xs uppercase tracking-widest">
+            Curating Fit
+          </div>
+          <div className="space-y-3">
+            <div className="h-16 rounded border-[2.5px] border-ink bg-tint-yellow animate-pulse" />
+            <div className="h-16 rounded border-[2.5px] border-ink bg-tint-sky animate-pulse" />
+            <div className="h-16 rounded border-[2.5px] border-ink bg-tint-pink animate-pulse" />
+          </div>
+        </div>
+        <div className="h-12 rounded border-[2.5px] border-ink bg-tint-lime animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+function Toast({ message }) {
+  if (!message) return null;
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed left-1/2 bottom-6 -translate-x-1/2 z-[300] px-5 py-3 bg-ink text-pop-yellow border-[3px] border-pop-yellow rounded shadow-nb-pink font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2 whitespace-nowrap max-w-[92vw] truncate"
+    >
+      <Sparkles className="w-4 h-4 shrink-0" />
+      <span className="truncate">{message}</span>
+    </div>
+  );
+}
+
+/* === src/components/Navbar.jsx === */
+const NAV_LINKS = [
+  { href: "#home", label: "Home" },
+  { href: "#outfit-studio", label: "Outfit Studio" },
+  { href: "#color-matcher", label: "Color Matcher" },
+  { href: "#hairstyle-guide", label: "Hairstyle Guide" },
+  { href: "#accessories", label: "Accessories" }
+];
+
+function Navbar({ savedCount }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  return (
+    <header className="sticky top-0 z-50 bg-cream border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5 h-[76px] flex items-center justify-between gap-4">
+        <a href="#home" className="inline-flex items-center gap-2.5 shrink-0">
+          <span className="inline-flex items-center justify-center w-10 h-10 bg-pop-yellow border-[3px] border-ink rounded shadow-nb-sm font-display text-base">
+            SB
+          </span>
+          <span className="font-display text-lg sm:text-xl tracking-tight whitespace-nowrap">
+            STYLE BUDDY
+          </span>
+        </a>
+
+        <nav className="hidden lg:flex items-center gap-1.5" aria-label="Primary navigation">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="px-3 py-1.5 font-bold text-[13px] uppercase border-2 border-transparent rounded transition-all duration-150 hover:bg-pop-yellow hover:border-ink hover:shadow-nb-sm hover:-translate-x-0.5 hover:-translate-y-0.5 whitespace-nowrap"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <a
+            href="#saved-looks"
+            aria-label={`View ${savedCount} saved looks`}
+            className="inline-flex items-center gap-2 px-3.5 py-2 bg-pop-pink text-ink border-[3px] border-ink rounded-full shadow-nb-sm font-extrabold text-xs sm:text-[13px] uppercase transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb"
+          >
+            <Bookmark className="w-4 h-4" />
+            <span className="hidden sm:inline">Saved</span>
+            <span className="inline-flex items-center justify-center min-w-[22px] h-[22px] px-1.5 bg-pop-yellow text-ink border-2 border-ink rounded-full text-xs font-black">
+              {savedCount}
+            </span>
+          </a>
+
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((o) => !o)}
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-pop-lime border-[3px] border-ink rounded shadow-nb-sm"
+          >
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {menuOpen && (
+        <nav
+          aria-label="Mobile navigation"
+          className="lg:hidden bg-pop-yellow border-t-[3px] border-ink px-5 py-3 flex flex-col gap-2"
+        >
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setMenuOpen(false)}
+              className="px-3.5 py-2.5 bg-white border-[2.5px] border-ink rounded shadow-nb-xs font-bold text-sm uppercase"
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            href="#complete-look"
+            onClick={() => setMenuOpen(false)}
+            className="px-3.5 py-2.5 bg-ink text-pop-yellow border-[2.5px] border-ink rounded shadow-nb-xs font-bold text-sm uppercase"
+          >
+            My Complete Look
+          </a>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+/* === src/components/HeroSection.jsx === */
+const STATS = [
+  { value: "23+", label: "Outfit Combos", bg: "bg-pop-lavender" },
+  { value: "08", label: "Aesthetics", bg: "bg-pop-sky" },
+  { value: "08", label: "Hairstyles", bg: "bg-pop-pink" },
+  { value: "09", label: "Acc. Categories", bg: "bg-pop-lime" }
+];
+
+const MARQUEE_ITEMS = [
+  "OUTFIT STUDIO",
+  "COLOR YOUR LOOK",
+  "HAIR THAT MATCHES",
+  "THE FINAL TOUCH",
+  "MY COMPLETE LOOK",
+  "BE BOLD",
+  "STYLE IT!",
+  "NEW LOOK"
+];
+
+function HeroSection() {
+  return (
+    <section
+      id="home"
+      className="relative pt-10 lg:pt-14 bg-cream border-b-[4px] border-ink overflow-x-clip nb-grid-bg"
+    >
+      <div className="max-w-[1280px] mx-auto px-5 pb-12 lg:pb-16 grid lg:grid-cols-[1.04fr_0.96fr] gap-10 lg:gap-12 items-center">
+        <div>
+          <div className="flex flex-wrap gap-2.5 mb-6">
+            <Sticker color="pink" tilt="left">
+              <Sparkles className="w-3.5 h-3.5" />
+              STYLE IT!
+            </Sticker>
+            <Sticker color="lime" tilt="right">NEW LOOK</Sticker>
+            <Sticker color="sky">2026 EDIT</Sticker>
+          </div>
+
+          <h1 className="font-display uppercase tracking-tight leading-[0.96] text-[clamp(2.25rem,5.8vw,4.9rem)] mb-6">
+            YOUR STYLE.
+            <br />
+            <span className="inline-block mt-2 bg-pop-yellow px-3 py-1 pb-2 border-[4px] border-ink shadow-nb -rotate-1">
+              YOUR RULES.
+            </span>
+          </h1>
+
+          <p className="max-w-[520px] text-base sm:text-[17.5px] font-medium leading-relaxed mb-7">
+            Discover outfits, experiment with colors, find your perfect hairstyle, and complete your look with the right accessories.
+          </p>
+
+          <div className="flex flex-wrap gap-3.5 mb-8">
+            <a
+              href="#outfit-studio"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-pop-yellow text-ink border-[3px] border-ink rounded shadow-nb font-bold text-[15px] uppercase tracking-wider transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-nb-xs"
+            >
+              Create My Look
+              <ArrowRight className="w-4 h-4" />
+            </a>
+            <a
+              href="#hairstyle-guide"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-white text-ink border-[3px] border-ink rounded shadow-nb font-bold text-[15px] uppercase tracking-wider transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg active:translate-x-[3px] active:translate-y-[3px] active:shadow-nb-xs"
+            >
+              Explore Styles
+            </a>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {STATS.map((s) => (
+              <div
+                key={s.label}
+                className={`${s.bg} border-[3px] border-ink rounded shadow-nb-sm p-3 text-center`}
+              >
+                <strong className="block font-display text-2xl leading-none">{s.value}</strong>
+                <span className="block mt-1 text-[10.5px] font-extrabold uppercase tracking-wide">
+                  {s.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Asymmetrical Editorial Collage */}
+        <div className="relative grid grid-cols-[1.18fr_0.92fr] grid-rows-[205px_205px] sm:grid-rows-[225px_225px] gap-4 py-4 px-1">
+          <Sticker color="yellow" tilt="right" className="absolute -top-1 right-3 z-10 text-xs">
+            BE BOLD!
+          </Sticker>
+          <Sticker color="pink" tilt="left" className="absolute -bottom-1 left-2 z-10 text-[11px]">
+            MIX &amp; MATCH
+          </Sticker>
+
+          <figure className="row-span-2 relative p-2 bg-pop-lavender border-[4px] border-ink rounded-lg shadow-nb overflow-hidden -rotate-[1.5deg] transition-all duration-200 hover:rotate-0 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-nb-lg hover:z-10">
+            <img
+              src={LOOK_PHOTOS.ivory}
+              alt="Old Money tailored ivory overcoat over charcoal knit"
+              className="w-full h-full object-cover object-top border-[2.5px] border-ink rounded"
+            />
+            <figcaption className="absolute left-3.5 bottom-3.5 px-2.5 py-1 bg-ink text-pop-yellow border-2 border-white font-display text-[10px] tracking-widest uppercase">
+              OLD MONEY
+            </figcaption>
+          </figure>
+
+          <figure className="relative p-2 bg-pop-lime border-[4px] border-ink rounded-lg shadow-nb overflow-hidden rotate-2 transition-all duration-200 hover:rotate-0 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-nb-lg hover:z-10">
+            <img
+              src={LOOK_PHOTOS.street}
+              alt="Boxy charcoal streetwear jacket with wide slate denim"
+              className="w-full h-full object-cover object-top border-[2.5px] border-ink rounded"
+            />
+            <figcaption className="absolute left-3 bottom-3 px-2 py-0.5 bg-ink text-pop-yellow border-2 border-white font-display text-[10px] tracking-widest uppercase">
+              STREETWEAR
+            </figcaption>
+          </figure>
+
+          <figure className="relative p-2 bg-pop-yellow border-[4px] border-ink rounded-lg shadow-nb overflow-hidden -rotate-2 transition-all duration-200 hover:rotate-0 hover:-translate-x-1 hover:-translate-y-1 hover:shadow-nb-lg hover:z-10">
+            <img
+              src={LOOK_PHOTOS.weekend}
+              alt="Vintage cashmere crewneck with straight indigo jeans"
+              className="w-full h-full object-cover object-top border-[2.5px] border-ink rounded"
+            />
+            <figcaption className="absolute left-3 bottom-3 px-2 py-0.5 bg-ink text-pop-yellow border-2 border-white font-display text-[10px] tracking-widest uppercase">
+              VINTAGE
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+
+      {/* Scrolling Marquee */}
+      <div className="bg-ink text-pop-yellow border-t-[4px] border-ink py-3 overflow-hidden whitespace-nowrap" aria-hidden="true">
+        <div className="nb-marquee inline-flex gap-9 font-display text-sm sm:text-base tracking-widest">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span key={idx}>★ {item}</span>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/OutfitStudio.jsx === */
+function OutfitStudio({
+  form,
+  onFormChange,
+  onGenerate,
+  onTryAnother,
+  onSaveLook,
+  onJumpToColor,
+  outfit,
+  palette,
+  isGenerating
+}) {
+  const selectClass =
+    "w-full h-11 px-3 bg-cream border-[3px] border-ink rounded shadow-nb-xs font-semibold focus:outline-none focus:bg-white focus:shadow-nb-pink";
+
+  return (
+    <section id="outfit-studio" className="py-16 lg:py-20 bg-tint-yellow border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <SectionHeader
+          badge="STEP 01 · MAIN FEATURE"
+          badgeColor="pink"
+          title="OUTFIT STUDIO"
+          lead="Pick your vibe, season, occasion, and color mood. Our smart styling engine mixes a head-to-toe outfit instantly—zero backend required."
+        />
+
+        <div className="grid lg:grid-cols-[0.94fr_1.06fr] gap-7 items-start">
+          {/* Controls Card */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              onGenerate();
+            }}
+            className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg p-5 sm:p-6 space-y-5"
+          >
+            <div>
+              <span id="genderGroupLabel" className="block text-xs font-extrabold uppercase tracking-wider mb-2">
+                Gender Preference
+              </span>
+              <div role="group" aria-labelledby="genderGroupLabel" className="flex flex-wrap gap-2">
+                {OUTFIT_OPTIONS.gender.map((opt) => {
+                  const active = form.gender === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => onFormChange({ gender: opt })}
+                      className={`px-3.5 py-2 border-[2.5px] border-ink rounded text-[13px] font-bold shadow-nb-xs transition-all ${
+                        active ? "bg-ink text-pop-yellow shadow-nb-pink" : "bg-cream hover:bg-pop-sky hover:-translate-y-0.5"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label className="block">
+                <span className="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Occasion</span>
+                <select
+                  className={selectClass}
+                  value={form.occasion}
+                  onChange={(e) => onFormChange({ occasion: e.target.value })}
+                >
+                  {OUTFIT_OPTIONS.occasion.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Season</span>
+                <select
+                  className={selectClass}
+                  value={form.season}
+                  onChange={(e) => onFormChange({ season: e.target.value })}
+                >
+                  {OUTFIT_OPTIONS.season.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <label className="block">
+                <span className="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Style Aesthetic</span>
+                <select
+                  className={selectClass}
+                  value={form.aesthetic}
+                  onChange={(e) => onFormChange({ aesthetic: e.target.value })}
+                >
+                  {OUTFIT_OPTIONS.aesthetic.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="block">
+                <span className="block text-xs font-extrabold uppercase tracking-wider mb-1.5">Clothing Type</span>
+                <select
+                  className={selectClass}
+                  value={form.clothingType}
+                  onChange={(e) => onFormChange({ clothingType: e.target.value })}
+                >
+                  {OUTFIT_OPTIONS.clothingType.map((opt) => (
+                    <option key={opt} value={opt}>{opt}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div>
+              <span id="colorPrefGroupLabel" className="block text-xs font-extrabold uppercase tracking-wider mb-2">
+                Color Preference
+              </span>
+              <div role="group" aria-labelledby="colorPrefGroupLabel" className="flex flex-wrap gap-2">
+                {OUTFIT_OPTIONS.colorPref.map((opt) => {
+                  const active = form.colorPref === opt;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => onFormChange({ colorPref: opt })}
+                      className={`px-3 py-1.5 border-[2.5px] border-ink rounded text-xs sm:text-[13px] font-bold shadow-nb-xs transition-all ${
+                        active ? "bg-ink text-pop-yellow shadow-nb-pink" : "bg-cream hover:bg-pop-lime hover:-translate-y-0.5"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <NbButton type="submit" variant="pink" size="lg" full disabled={isGenerating}>
+              <Zap className="w-5 h-5" />
+              {isGenerating ? "Generating..." : "GENERATE MY OUTFIT"}
+            </NbButton>
+          </form>
+
+          {/* Recommendation Card */}
+          <div aria-live="polite">
+            {isGenerating ? (
+              <LoadingOutfitCard />
+            ) : (
+              <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden">
+                <div className="px-5 py-4 bg-pop-lime border-b-[4px] border-ink flex flex-wrap justify-between items-center gap-3">
+                  <div>
+                    <Sticker color="black">{outfit.aesthetic} · {outfit.type}</Sticker>
+                    <h3 className="mt-2 font-display text-2xl leading-none uppercase">{outfit.title}</h3>
+                  </div>
+                  <Sticker color="white">{form.occasion}</Sticker>
+                </div>
+
+                <div className="grid sm:grid-cols-[220px_1fr] border-b-[3px] border-ink">
+                  <div className="relative bg-pop-lavender sm:border-r-[3px] border-b-[3px] sm:border-b-0 border-ink min-h-[285px]">
+                    <img
+                      src={LOOK_PHOTOS[outfit.photo] || LOOK_PHOTOS.street}
+                      alt={`${outfit.title} fashion inspiration`}
+                      className="w-full h-full object-cover object-top"
+                    />
+                    <div
+                      className="absolute left-2.5 right-2.5 bottom-2.5 h-7 flex border-[2.5px] border-ink shadow-nb-sm"
+                      title={`${palette.primaryName} + ${palette.secondaryName} + ${palette.accentName}`}
+                    >
+                      <span className="flex-1" style={{ background: palette.primary }} />
+                      <span className="flex-1" style={{ background: palette.secondary }} />
+                      <span className="flex-1" style={{ background: palette.accent }} />
+                    </div>
+                  </div>
+
+                  <div className="p-4 sm:p-5 flex flex-col gap-2.5">
+                    <div className="p-3 bg-cream border-[2.5px] border-ink rounded shadow-nb-xs">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-pop-yellow border-[1.5px] border-ink font-display text-[10px] uppercase mb-1">
+                        <Shirt className="w-3 h-3" /> Topwear
+                      </span>
+                      <p className="text-[13.5px] font-semibold leading-snug">{outfit.topwear}</p>
+                    </div>
+                    <div className="p-3 bg-cream border-[2.5px] border-ink rounded shadow-nb-xs">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-pop-sky border-[1.5px] border-ink font-display text-[10px] uppercase mb-1">
+                        Bottomwear
+                      </span>
+                      <p className="text-[13.5px] font-semibold leading-snug">{outfit.bottomwear}</p>
+                    </div>
+                    <div className="p-3 bg-cream border-[2.5px] border-ink rounded shadow-nb-xs">
+                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-pop-pink border-[1.5px] border-ink font-display text-[10px] uppercase mb-1">
+                        <Footprints className="w-3 h-3" /> Footwear
+                      </span>
+                      <p className="text-[13.5px] font-semibold leading-snug">{outfit.footwear}</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-5 space-y-4">
+                  <p className="text-[14.5px] font-medium leading-relaxed">{outfit.description}</p>
+
+                  <div className="p-3.5 bg-tint-lavender border-[2.5px] border-ink rounded shadow-nb-sm text-[13.5px]">
+                    <strong className="inline-flex items-center gap-1.5 mr-1 uppercase text-xs font-extrabold">
+                      <Lightbulb className="w-4 h-4" /> Why this outfit works:
+                    </strong>
+                    {outfit.why}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {[form.gender, form.season, palette.primaryName, palette.secondaryName].map((t) => (
+                      <span
+                        key={t}
+                        className="px-2 py-0.5 bg-pop-yellow border-2 border-ink rounded text-[11px] font-extrabold uppercase"
+                      >
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-2.5 pt-1">
+                    <NbButton variant="yellow" size="sm" onClick={onTryAnother}>
+                      <RefreshCw className="w-4 h-4" /> Try Another Look
+                    </NbButton>
+                    <NbButton variant="lavender" size="sm" onClick={onSaveLook}>
+                      <Bookmark className="w-4 h-4" /> Save My Look
+                    </NbButton>
+                    <NbButton variant="white" size="sm" onClick={onJumpToColor}>
+                      Match Colors <ArrowRight className="w-4 h-4" />
+                    </NbButton>
+                  </div>
+                </div>
+              </article>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/ColorMatcher.jsx === */
+function ColorMatcher({ primaryColor, onPrimaryColorChange, onCopyHex, onToast }) {
+  const [hexDraft, setHexDraft] = useState(primaryColor);
+
+  useEffect(() => {
+    setHexDraft(primaryColor);
+  }, [primaryColor]);
+
+  const palettes = buildTheoryPalettes(primaryColor);
+  const classicPairs = getClassicPairsForHex(primaryColor);
+
+  const handleApplyHex = () => {
+    const clean = normalizeHex(hexDraft);
+    if (!clean) {
+      onToast("Enter a valid 6-digit HEX code (e.g. #FF4FA3)");
+      return;
+    }
+    onPrimaryColorChange(clean);
+    onToast(`Palettes updated for ${clean}`);
+  };
+
+  return (
+    <section id="color-matcher" className="py-16 lg:py-20 bg-tint-lavender border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <SectionHeader
+          badge="STEP 02 · PALETTE LAB"
+          badgeColor="yellow"
+          title="COLOR YOUR LOOK"
+          lead="Pick your primary outfit color to unlock complementary, analogous, neutral, and bold contrast palettes. Click any swatch or pairing to copy its HEX code."
+        />
+
+        <div className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg p-5 sm:p-6 mb-7">
+          <div className="flex flex-wrap items-end gap-3.5">
+            <div>
+              <label htmlFor="primaryColorPicker" className="block text-xs font-extrabold uppercase tracking-wider mb-2">
+                Primary Outfit Color
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  id="primaryColorPicker"
+                  type="color"
+                  value={primaryColor}
+                  onChange={(e) => onPrimaryColorChange(e.target.value.toUpperCase())}
+                  className="w-16 h-11 p-0.5 bg-white border-[3px] border-ink rounded shadow-nb-sm cursor-pointer"
+                />
+                <input
+                  type="text"
+                  aria-label="Primary color HEX code"
+                  maxLength={7}
+                  value={hexDraft}
+                  onChange={(e) => setHexDraft(e.target.value.toUpperCase())}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleApplyHex();
+                    }
+                  }}
+                  className="w-36 h-11 px-3 bg-cream border-[3px] border-ink rounded shadow-nb-xs font-mono font-bold uppercase focus:outline-none focus:bg-white focus:shadow-nb-pink"
+                />
+                <NbButton variant="lime" onClick={handleApplyHex}>
+                  <Palette className="w-4 h-4" /> Find My Color Palette
+                </NbButton>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2.5 mt-5 pt-5 border-t-[2.5px] border-ink">
+            {COLOR_PRESETS.map((preset) => {
+              const active = primaryColor.toUpperCase() === preset.hex.toUpperCase();
+              return (
+                <button
+                  key={preset.hex}
+                  type="button"
+                  onClick={() => {
+                    onPrimaryColorChange(preset.hex);
+                    onToast(`Selected ${preset.name} (${preset.hex})`);
+                  }}
+                  className={`inline-flex items-center gap-2 px-2.5 py-1.5 border-[2.5px] border-ink rounded text-xs font-bold shadow-nb-xs transition-all hover:-translate-y-0.5 ${
+                    active ? "bg-ink text-pop-yellow" : "bg-cream hover:bg-pop-yellow"
+                  }`}
+                >
+                  <span
+                    className="w-4 h-4 rounded-sm border-2 border-ink"
+                    style={{ background: preset.hex }}
+                  />
+                  <span>{preset.name}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Classic Curated Pairs */}
+        {classicPairs && (
+          <div className="mb-7">
+            <Sticker color="lime" className="mb-3">
+              CLASSIC STYLING PAIRS FOR {primaryColor}
+            </Sticker>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {classicPairs.map((pair) => {
+                const copyValue = `${pair.label}: ${pair.colors.map((c) => c.hex).join(" + ")}`;
+                return (
+                  <button
+                    key={pair.label}
+                    type="button"
+                    onClick={() => onCopyHex(copyValue, `Copied ${pair.label}`)}
+                    className="text-left border-[3px] border-ink rounded-lg bg-white shadow-nb p-3.5 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg hover:bg-tint-yellow"
+                  >
+                    <div className="flex h-12 border-[2.5px] border-ink rounded-sm overflow-hidden mb-2.5">
+                      {pair.colors.map((col) => (
+                        <span
+                          key={col.hex}
+                          className="flex-1"
+                          style={{ background: col.hex }}
+                          title={`${col.name} ${col.hex}`}
+                        />
+                      ))}
+                    </div>
+                    <strong className="block text-sm font-extrabold">{pair.label}</strong>
+                    <span className="block text-xs text-neutral-700 mt-0.5">{pair.note}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 4 Color Theory Palette Cards */}
+        <div className="grid md:grid-cols-2 gap-6">
+          {palettes.map((pal) => (
+            <article
+              key={pal.title}
+              className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden"
+            >
+              <div
+                className="px-4 py-3.5 border-b-[3px] border-ink flex items-center justify-between gap-2"
+                style={{ background: pal.bg }}
+              >
+                <h3 className="font-display text-lg uppercase">{pal.title}</h3>
+                <Sticker color="white">{pal.tag}</Sticker>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y-[2.5px] sm:divide-y-0 sm:divide-x-[2.5px] divide-ink">
+                {pal.swatches.map((sw, idx) => (
+                  <div key={`${pal.title}-${idx}`} className="flex flex-col bg-white">
+                    <div
+                      className="h-20 sm:h-24 border-b-[2.5px] border-ink"
+                      style={{ background: sw.hex }}
+                    />
+                    <div className="p-2.5 text-center">
+                      <span className="block text-[11px] font-bold mb-1.5 truncate">{sw.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => onCopyHex(sw.hex, `Copied ${sw.hex}`)}
+                        title={`Copy ${sw.hex}`}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 bg-cream border-2 border-ink rounded font-mono text-[10.5px] font-bold hover:bg-pop-yellow transition-colors"
+                      >
+                        {sw.hex}
+                        <Copy className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/HairstyleGuide.jsx === */
+const FILTERS = {
+  length: ["All", "Short", "Medium", "Long"],
+  texture: ["All", "Straight", "Wavy", "Curly", "Coily"],
+  occasion: ["All", "Casual", "Formal", "Party", "Wedding"],
+  style: ["All", "Classic", "Trendy", "Elegant", "Edgy"]
+};
+
+function HairstyleGuide({ currentAesthetic, selectedHairId, onSelectHair }) {
+  const [filters, setFilters] = useState({
+    length: "All",
+    texture: "All",
+    occasion: "All",
+    style: "All"
+  });
+
+  const filtered = HAIRSTYLES.filter((h) => {
+    if (filters.length !== "All" && !h.lengths.includes(filters.length)) return false;
+    if (filters.texture !== "All" && !h.textures.includes(filters.texture)) return false;
+    if (filters.occasion !== "All" && !h.occasions.includes(filters.occasion)) return false;
+    if (filters.style !== "All" && h.style !== filters.style) return false;
+    return true;
+  });
+
+  const selectClass =
+    "w-full h-11 px-3 bg-cream border-[3px] border-ink rounded shadow-nb-xs font-semibold focus:outline-none focus:bg-white focus:shadow-nb-pink";
+
+  return (
+    <section id="hairstyle-guide" className="py-16 lg:py-20 bg-tint-sky border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <SectionHeader
+          badge="STEP 03 · BEAUTY MATCH"
+          badgeColor="lime"
+          title="HAIR THAT MATCHES"
+          lead="Filter by length, texture, occasion, and vibe to pick a hairstyle that sharpens your selected outfit silhouette."
+        />
+
+        <div className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg p-5 mb-7 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {[
+            { key: "length", label: "Hair Length", allLabel: "All Lengths" },
+            { key: "texture", label: "Hair Texture", allLabel: "All Textures" },
+            { key: "occasion", label: "Occasion", allLabel: "All Occasions" },
+            { key: "style", label: "Style Preference", allLabel: "All Styles" }
+          ].map(({ key, label, allLabel }) => (
+            <label key={key} className="block">
+              <span className="block text-xs font-extrabold uppercase tracking-wider mb-1.5">{label}</span>
+              <select
+                className={selectClass}
+                value={filters[key]}
+                onChange={(e) => setFilters((prev) => ({ ...prev, [key]: e.target.value }))}
+              >
+                {FILTERS[key].map((opt) => (
+                  <option key={opt} value={opt}>
+                    {opt === "All" ? allLabel : opt}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ))}
+        </div>
+
+        {filtered.length === 0 ? (
+          <div className="border-[4px] border-ink rounded-lg bg-white shadow-nb p-10 text-center space-y-4">
+            <Scissors className="w-10 h-10 mx-auto" />
+            <p className="font-bold text-lg">No hairstyles match those exact filters.</p>
+            <p className="text-sm text-neutral-700">Try loosening one dropdown to uncover more looks.</p>
+            <NbButton
+              variant="yellow"
+              onClick={() => setFilters({ length: "All", texture: "All", occasion: "All", style: "All" })}
+            >
+              <RotateCcw className="w-4 h-4" /> Reset Hair Filters
+            </NbButton>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {filtered.map((h) => {
+              const picked = selectedHairId === h.id;
+              return (
+                <article
+                  key={h.id}
+                  className={`flex flex-col border-[4px] border-ink rounded-lg bg-white shadow-nb overflow-hidden transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg ${
+                    picked ? "ring-4 ring-pop-pink ring-offset-2" : ""
+                  }`}
+                >
+                  <div
+                    className="relative h-48 border-b-[3px] border-ink flex items-end justify-center pt-3 px-3"
+                    style={{ background: h.bg }}
+                  >
+                    <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-ink text-white text-[10px] font-extrabold uppercase tracking-wider">
+                      {h.style}
+                    </span>
+                    <div
+                      className="h-full flex items-end justify-center"
+                      dangerouslySetInnerHTML={{ __html: getHairSVG(h.shape) }}
+                    />
+                  </div>
+
+                  <div className="p-4 flex flex-col flex-1 gap-2.5">
+                    <h3 className="font-display text-lg uppercase leading-tight">{h.name}</h3>
+                    <p className="text-[13px] font-medium leading-snug">{h.description}</p>
+                    <div className="p-2.5 bg-cream border-2 border-ink rounded text-xs flex-1">
+                      <strong>Matches {currentAesthetic}:</strong> {h.why}
+                    </div>
+                    <p className="text-[11px] font-extrabold uppercase text-neutral-700">
+                      Best for: {h.bestOccasion}
+                    </p>
+                    <NbButton
+                      variant={picked ? "pink" : "yellow"}
+                      size="sm"
+                      full
+                      onClick={() => onSelectHair(h)}
+                    >
+                      {picked ? (
+                        <>
+                          <Check className="w-4 h-4" /> Selected
+                        </>
+                      ) : (
+                        "Select Hairstyle"
+                      )}
+                    </NbButton>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/AccessoriesSection.jsx === */
+function AccessoriesSection({
+  selectedAccessoryIds,
+  onToggleAccessory,
+  outfitTitle,
+  hairName,
+  onCompleteLook
+}) {
+  const [activeCat, setActiveCat] = useState("All");
+
+  const items =
+    activeCat === "All"
+      ? ACCESSORIES
+      : ACCESSORIES.filter((item) => item.category === activeCat);
+
+  return (
+    <section id="accessories" className="py-16 lg:py-20 bg-tint-pink border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <SectionHeader
+          badge="STEP 04 · FINISH STRONG"
+          badgeColor="sky"
+          title="THE FINAL TOUCH"
+          lead="Layer watches, jewelry, shades, bags, belts, caps, and statement shoes to lock in your look—then view your full styled breakdown below."
+        />
+
+        <div className="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Accessory categories">
+          {ACCESSORY_CATEGORIES.map((cat) => {
+            const active = activeCat === cat;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveCat(cat)}
+                className={`px-3.5 py-2 border-[3px] border-ink rounded text-xs sm:text-[13px] font-bold uppercase shadow-nb-sm transition-all ${
+                  active
+                    ? "bg-ink text-pop-lime shadow-nb-sky"
+                    : "bg-white hover:bg-pop-yellow hover:-translate-y-0.5"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+          {items.map((item) => {
+            const picked = selectedAccessoryIds.includes(item.id);
+            return (
+              <article
+                key={item.id}
+                className={`flex flex-col border-[4px] border-ink rounded-lg bg-white shadow-nb overflow-hidden transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-nb-lg ${
+                  picked ? "ring-4 ring-ink ring-offset-2" : ""
+                }`}
+              >
+                <div
+                  className="relative h-40 border-b-[3px] border-ink flex items-center justify-center p-3"
+                  style={{ background: item.bg }}
+                >
+                  <span className="absolute top-2.5 left-2.5 px-2 py-0.5 bg-white border-2 border-ink text-[10px] font-extrabold uppercase">
+                    {item.category}
+                  </span>
+                  <div
+                    className="h-full flex items-center justify-center"
+                    dangerouslySetInnerHTML={{ __html: getAccessorySVG(item.icon) }}
+                  />
+                </div>
+
+                <div className="p-4 flex flex-col flex-1 gap-2.5">
+                  <h3 className="font-display text-lg uppercase leading-tight">{item.name}</h3>
+                  <p className="text-[13px] font-medium leading-snug">{item.description}</p>
+                  <p className="text-xs px-3 py-2 bg-cream border-l-[4px] border-ink flex-1">
+                    <strong>Why it works:</strong> {item.why}
+                  </p>
+                  <NbButton
+                    variant={picked ? "black" : "lime"}
+                    size="sm"
+                    full
+                    onClick={() => onToggleAccessory(item)}
+                  >
+                    {picked ? (
+                      <>
+                        <Check className="w-4 h-4" /> Added to Look
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4" /> Add to Look
+                      </>
+                    )}
+                  </NbButton>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        {/* Complete Look CTA Strip */}
+        <div className="border-[4px] border-ink rounded-lg bg-pop-yellow shadow-nb-lg p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <Sticker color="black">YOUR BUILD</Sticker>
+            <p className="mt-2 font-bold text-base sm:text-lg">
+              {outfitTitle} · Hair: {hairName} · {selectedAccessoryIds.length}{" "}
+              {selectedAccessoryIds.length === 1 ? "Accessory" : "Accessories"} Added
+            </p>
+          </div>
+          <NbButton variant="black" size="lg" onClick={onCompleteLook}>
+            <Star className="w-4 h-4" /> Complete My Look <ArrowRight className="w-4 h-4" />
+          </NbButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/CompleteLookSection.jsx === */
+function CompleteLookSection({
+  outfit,
+  form,
+  palette,
+  primaryColor,
+  hair,
+  accessories,
+  onCopyHex,
+  onSaveLook,
+  onGenerateNew,
+  isGenerating
+}) {
+  const swatches = [
+    { label: "Primary", hex: primaryColor },
+    { label: palette.primaryName, hex: palette.primary },
+    { label: palette.secondaryName, hex: palette.secondary },
+    { label: palette.accentName, hex: palette.accent }
+  ];
+
+  const handleCopySummary = () => {
+    const lines = [
+      `STYLE BUDDY — ${outfit.title}`,
+      `Vibe: ${outfit.aesthetic} | ${outfit.type} | ${form.occasion} | ${form.season}`,
+      `Topwear: ${outfit.topwear}`,
+      `Bottomwear: ${outfit.bottomwear}`,
+      `Footwear: ${outfit.footwear}`,
+      `Palette: ${swatches.map((s) => `${s.label} (${s.hex})`).join(", ")}`,
+      `Hairstyle: ${hair ? hair.name : "None"}`,
+      `Accessories: ${accessories.length ? accessories.map((a) => a.name).join(", ") : "None"}`
+    ].join("\n");
+    onCopyHex(lines, "Copied complete look summary!");
+  };
+
+  return (
+    <section id="complete-look" className="py-16 lg:py-20 bg-tint-lime border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <SectionHeader
+          badge="STEP 05 · FINAL RESULT"
+          badgeColor="pink"
+          title="MY COMPLETE LOOK"
+          lead="Your outfit, matching color palette, hairstyle, accessories, footwear, and styling tips assembled into one bold Neubrutalist lookbook board."
+        />
+
+        <div className="grid lg:grid-cols-[1.05fr_0.95fr] gap-6 mb-6">
+          {/* Outfit Preview Card */}
+          <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 bg-pop-yellow border-b-[3px] border-ink flex flex-wrap justify-between items-center gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-5 h-5" />
+                <h3 className="font-display text-xl uppercase">{outfit.title}</h3>
+              </div>
+              <Sticker color="black">{outfit.aesthetic} · {form.occasion}</Sticker>
+            </div>
+            <div className="grid sm:grid-cols-[240px_1fr] flex-1">
+              <div className="bg-pop-lavender sm:border-r-[3px] border-b-[3px] sm:border-b-0 border-ink min-h-[290px]">
+                <img
+                  src={LOOK_PHOTOS[outfit.photo] || LOOK_PHOTOS.street}
+                  alt={outfit.title}
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div className="p-5 flex flex-col justify-between gap-3">
+                <div className="space-y-3">
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-600">Topwear</span>
+                    <p className="font-bold text-sm">{outfit.topwear}</p>
+                  </div>
+                  <div>
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-600">Bottomwear</span>
+                    <p className="font-bold text-sm">{outfit.bottomwear}</p>
+                  </div>
+                  <div className="p-3 bg-tint-pink border-[2.5px] border-ink rounded">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider mb-0.5">
+                      <Footprints className="w-3.5 h-3.5" /> Footwear Suggestion
+                    </span>
+                    <p className="font-bold text-sm">{outfit.footwear}</p>
+                  </div>
+                </div>
+                <p className="text-xs font-medium text-neutral-700">{outfit.description}</p>
+              </div>
+            </div>
+          </article>
+
+          {/* Right Stack: Color Palette + Hairstyle */}
+          <div className="flex flex-col gap-6">
+            {/* Matching Color Palette */}
+            <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden">
+              <div className="px-5 py-3 bg-pop-lavender border-b-[3px] border-ink flex items-center justify-between">
+                <h3 className="font-display text-lg uppercase">Matching Color Palette</h3>
+                <Sticker color="white">CLICK TO COPY</Sticker>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-4 divide-y-[2.5px] sm:divide-y-0 sm:divide-x-[2.5px] divide-ink">
+                {swatches.map((sw, idx) => (
+                  <button
+                    key={`${sw.label}-${idx}`}
+                    type="button"
+                    onClick={() => onCopyHex(sw.hex, `Copied ${sw.hex}`)}
+                    className="text-center hover:bg-tint-yellow transition-colors"
+                  >
+                    <div className="h-16 border-b-[2.5px] border-ink" style={{ background: sw.hex }} />
+                    <div className="p-2">
+                      <span className="block text-[10.5px] font-bold truncate">{sw.label}</span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[10.5px] font-bold">
+                        {sw.hex}
+                        <Copy className="w-2.5 h-2.5" />
+                      </span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </article>
+
+            {/* Recommended Hairstyle */}
+            <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden flex-1 flex flex-col">
+              <div className="px-5 py-3 bg-pop-sky border-b-[3px] border-ink flex items-center justify-between">
+                <h3 className="font-display text-lg uppercase inline-flex items-center gap-2">
+                  <Scissors className="w-4 h-4" /> Recommended Hairstyle
+                </h3>
+                {hair && <Sticker color="black">{hair.style}</Sticker>}
+              </div>
+              {hair ? (
+                <div className="p-4 flex items-center gap-4 flex-1">
+                  <div
+                    className="w-24 h-24 shrink-0 border-[3px] border-ink rounded flex items-end justify-center pt-1.5 px-1.5"
+                    style={{ background: hair.bg }}
+                    dangerouslySetInnerHTML={{ __html: getHairSVG(hair.shape) }}
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-display text-lg uppercase">{hair.name}</h4>
+                    <p className="text-[13px] font-medium mt-0.5">{hair.description}</p>
+                    <p className="text-xs font-bold mt-1.5 text-neutral-700">Best for: {hair.bestOccasion}</p>
+                  </div>
+                </div>
+              ) : (
+                <div className="p-6 text-sm font-semibold">Pick a hairstyle in Step 03 to feature it here!</div>
+              )}
+            </article>
+          </div>
+        </div>
+
+        {/* Bottom Row: Accessories + Styling Tips */}
+        <div className="grid lg:grid-cols-[1.2fr_0.8fr] gap-6 mb-7">
+          <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden">
+            <div className="px-5 py-3 bg-pop-pink border-b-[3px] border-ink flex items-center justify-between">
+              <h3 className="font-display text-lg uppercase inline-flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4" /> Recommended Accessories ({accessories.length})
+              </h3>
+              <a href="#accessories" className="text-xs font-extrabold uppercase underline">Edit Picks</a>
+            </div>
+            {accessories.length > 0 ? (
+              <div className="p-4 grid sm:grid-cols-2 gap-3.5">
+                {accessories.map((acc) => (
+                  <div
+                    key={acc.id}
+                    className="flex items-center gap-3 p-3 bg-cream border-[2.5px] border-ink rounded shadow-nb-xs"
+                  >
+                    <div
+                      className="w-12 h-12 shrink-0 border-2 border-ink rounded flex items-center justify-center p-1"
+                      style={{ background: acc.bg }}
+                      dangerouslySetInnerHTML={{ __html: getAccessorySVG(acc.icon) }}
+                    />
+                    <div className="min-w-0">
+                      <span className="block text-[10px] font-extrabold uppercase text-neutral-600">{acc.category}</span>
+                      <strong className="block text-xs sm:text-[13px] font-extrabold leading-snug">{acc.name}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="p-6 text-sm font-semibold">
+                No accessories added yet—head up to <a href="#accessories" className="underline">The Final Touch</a> to layer watches, bags, or shades!
+              </div>
+            )}
+          </article>
+
+          <article className="border-[4px] border-ink rounded-lg bg-white shadow-nb-lg overflow-hidden">
+            <div className="px-5 py-3 bg-ink text-pop-yellow border-b-[3px] border-ink flex items-center gap-2">
+              <Lightbulb className="w-4 h-4" />
+              <h3 className="font-display text-lg uppercase">Styling Tips</h3>
+            </div>
+            <ul className="p-5 space-y-2.5 text-[13.5px] font-semibold">
+              <li className="flex gap-2">
+                <span className="text-pop-pink font-black">01</span>
+                <span>{outfit.why}</span>
+              </li>
+              {(outfit.tips || []).map((tip, idx) => (
+                <li key={idx} className="flex gap-2">
+                  <span className="text-pop-pink font-black">0{idx + 2}</span>
+                  <span>{tip}</span>
+                </li>
+              ))}
+            </ul>
+          </article>
+        </div>
+
+        {/* Final Action Bar */}
+        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3.5">
+          <NbButton variant="pink" size="lg" onClick={onSaveLook}>
+            <Bookmark className="w-5 h-5" /> Save My Look
+          </NbButton>
+          <NbButton variant="yellow" size="lg" onClick={onGenerateNew} disabled={isGenerating}>
+            <RefreshCw className={`w-5 h-5 ${isGenerating ? "animate-spin" : ""}`} /> Generate New Look
+          </NbButton>
+          <NbButton variant="white" size="lg" onClick={handleCopySummary}>
+            <Copy className="w-4 h-4" /> Copy Look Summary
+          </NbButton>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/SavedLooksSection.jsx === */
+function SavedLooksSection({
+  savedLooks,
+  onLoadLook,
+  onDeleteLook,
+  onClearAll,
+  onCopyAll
+}) {
+  return (
+    <section id="saved-looks" className="py-16 lg:py-20 bg-cream border-b-[4px] border-ink">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <SectionHeader
+            badge="WARDROBE VAULT"
+            badgeColor="lavender"
+            title="SAVED LOOKS"
+            lead="Revisit your bookmarked outfits stored safely in your browser's localStorage. Load any look straight back into the studio."
+          />
+          {savedLooks.length > 0 && (
+            <div className="flex flex-wrap gap-2.5 shrink-0 mb-9">
+              <NbButton variant="sky" size="sm" onClick={onCopyAll}>
+                <Copy className="w-4 h-4" /> Copy All
+              </NbButton>
+              <NbButton variant="white" size="sm" onClick={onClearAll}>
+                <Trash2 className="w-4 h-4" /> Clear All
+              </NbButton>
+            </div>
+          )}
+        </div>
+
+        {savedLooks.length === 0 ? (
+          <div className="border-[4px] border-ink rounded-lg bg-tint-yellow shadow-nb-lg p-10 text-center space-y-3">
+            <Bookmark className="w-10 h-10 mx-auto" />
+            <h3 className="font-display text-2xl uppercase">Your Closet Is Empty!</h3>
+            <p className="max-w-md mx-auto text-sm font-medium">
+              Click <strong>Save My Look</strong> inside the Outfit Studio or My Complete Look section to pin favorite outfits right here.
+            </p>
+            <div className="pt-2">
+              <a
+                href="#outfit-studio"
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-pop-pink text-ink border-[3px] border-ink rounded shadow-nb font-bold text-sm uppercase hover:-translate-y-0.5 hover:shadow-nb-lg transition-all"
+              >
+                Create Your First Look
+              </a>
+            </div>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {savedLooks.map((look) => (
+              <article
+                key={look.id}
+                className="border-[4px] border-ink rounded-lg bg-white shadow-nb overflow-hidden flex flex-col transition-all hover:-translate-y-0.5 hover:shadow-nb-lg"
+              >
+                <div className="flex gap-3.5 p-4 border-b-[3px] border-ink bg-tint-lavender">
+                  <img
+                    src={look.photo}
+                    alt={look.title}
+                    className="w-20 h-24 object-cover object-top border-[2.5px] border-ink rounded shrink-0"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <Sticker color="black" className="text-[9.5px] px-2 py-0.5">
+                      {look.aesthetic || "SAVED"}
+                    </Sticker>
+                    <h3 className="font-display text-base uppercase leading-tight truncate">{look.title}</h3>
+                    <p className="text-xs font-semibold text-neutral-700">{look.meta}</p>
+                    <div className="flex items-center gap-1 pt-0.5">
+                      <span
+                        className="w-4 h-4 border-2 border-ink rounded-sm"
+                        style={{ background: look.primaryColor || "#111111" }}
+                        title={look.primaryColor}
+                      />
+                      <span className="font-mono text-[11px] font-bold">{look.primaryColor}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-4 flex-1 space-y-1.5 text-xs font-medium">
+                  <p><strong>Hairstyle:</strong> {look.hair || "—"}</p>
+                  <p><strong>Accessories:</strong> {look.accessories || "None selected"}</p>
+                </div>
+
+                <div className="p-3 pt-0 flex gap-2">
+                  <NbButton variant="lime" size="sm" full onClick={() => onLoadLook(look)}>
+                    <ExternalLink className="w-3.5 h-3.5" /> Load Look
+                  </NbButton>
+                  <NbButton
+                    variant="pink"
+                    size="sm"
+                    aria-label={`Delete ${look.title}`}
+                    onClick={() => onDeleteLook(look.id)}
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </NbButton>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* === src/components/Footer.jsx === */
+function Footer() {
+  const year = new Date().getFullYear();
+  return (
+    <footer className="bg-ink text-white py-14">
+      <div className="max-w-[1280px] mx-auto px-5">
+        <div className="grid md:grid-cols-[1.4fr_0.8fr_1.1fr] gap-9 pb-9 border-b-2 border-white/20">
+          <div>
+            <div className="inline-flex items-center gap-2.5">
+              <span className="inline-flex items-center justify-center w-10 h-10 bg-pop-yellow text-ink border-[3px] border-white rounded font-display text-base">
+                SB
+              </span>
+              <span className="font-display text-xl tracking-tight">STYLE BUDDY</span>
+            </div>
+            <p className="mt-3.5 max-w-sm text-sm text-neutral-300 leading-relaxed">
+              Your loud, playful personal fashion assistant. Outfits, colors, hairstyles, and accessories built entirely around your rules.
+            </p>
+          </div>
+
+          <div>
+            <h4 className="font-display text-sm text-pop-yellow uppercase mb-3">Sections</h4>
+            <ul className="space-y-2 text-sm font-semibold">
+              <li><a href="#home" className="hover:text-pop-lime transition-colors">Home</a></li>
+              <li><a href="#outfit-studio" className="hover:text-pop-lime transition-colors">Outfit Studio</a></li>
+              <li><a href="#color-matcher" className="hover:text-pop-lime transition-colors">Color Matcher</a></li>
+              <li><a href="#hairstyle-guide" className="hover:text-pop-lime transition-colors">Hairstyle Guide</a></li>
+              <li><a href="#accessories" className="hover:text-pop-lime transition-colors">Accessories</a></li>
+              <li><a href="#complete-look" className="hover:text-pop-lime transition-colors">My Complete Look</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-display text-sm text-pop-yellow uppercase mb-3">Frontend-Only Build</h4>
+            <p className="text-sm text-neutral-300 mb-4 leading-relaxed">
+              Zero APIs, zero accounts, zero tracking. Every recommendation runs locally and saves to your browser via localStorage.
+            </p>
+            <a
+              href="#saved-looks"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-pop-lime text-ink border-[2.5px] border-white rounded font-bold text-xs uppercase tracking-wider hover:-translate-y-0.5 transition-transform"
+            >
+              <Bookmark className="w-3.5 h-3.5" /> View Saved Looks
+            </a>
+          </div>
+        </div>
+
+        <div className="pt-6 flex flex-wrap justify-between gap-2 text-xs text-neutral-400">
+          <span>© {year} STYLE BUDDY — Be Bold. Dress Loud.</span>
+          <span className="font-mono">V3.0 · REACT + TAILWIND + NEUBRUTALISM</span>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* === src/App.jsx === */
+const STORAGE_KEY = "style_buddy_react_v3";
+
+const DEFAULT_STATE = {
+  form: {
+    gender: "Unisex",
+    occasion: "Casual",
+    season: "Spring",
+    aesthetic: "Streetwear",
+    clothingType: "Western",
+    colorPref: "Bright"
+  },
+  currentOutfitId: "out-sw-1",
+  currentPalette: PALETTES_BY_PREF.Bright[0],
+  primaryColor: "#111111",
+  selectedHairId: "hair-textured-crop",
+  selectedAccessoryIds: ["acc-watch-1", "acc-shades-1"],
+  savedLooks: []
+};
+
+function loadInitialState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_STATE;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      form: { ...DEFAULT_STATE.form, ...(parsed.form || {}) },
+      selectedAccessoryIds: Array.isArray(parsed.selectedAccessoryIds)
+        ? parsed.selectedAccessoryIds
+        : DEFAULT_STATE.selectedAccessoryIds,
+      savedLooks: Array.isArray(parsed.savedLooks) ? parsed.savedLooks : []
+    };
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+function App() {
+  const [state, setState] = useState(loadInitialState);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [toastMsg, setToastMsg] = useState("");
+  const toastTimer = useRef(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota limits
+    }
+  }, [state]);
+
+  const showToast = (msg) => {
+    setToastMsg(msg);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToastMsg(""), 2600);
+  };
+
+  const copyText = async (text, label) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(label || `Copied ${text}`);
+    } catch {
+      showToast(label || `Ready: ${text}`);
+    }
+  };
+
+  const currentOutfit = useMemo(
+    () => OUTFITS.find((o) => o.id === state.currentOutfitId) || OUTFITS[0],
+    [state.currentOutfitId]
+  );
+
+  const selectedHair = useMemo(
+    () => HAIRSTYLES.find((h) => h.id === state.selectedHairId) || null,
+    [state.selectedHairId]
+  );
+
+  const selectedAccessories = useMemo(
+    () =>
+      state.selectedAccessoryIds
+        .map((id) => ACCESSORIES.find((a) => a.id === id))
+        .filter(Boolean),
+    [state.selectedAccessoryIds]
+  );
+
+  const pickBestOutfit = (excludeId) => {
+    const { gender, occasion, season, aesthetic, clothingType, colorPref } = state.form;
+    const scored = OUTFITS.map((o) => {
+      let score = 0;
+      if (o.genders.includes(gender)) score += 3;
+      if (o.occasions.includes(occasion)) score += 5;
+      if (o.seasons.includes(season)) score += 2;
+      if (o.aesthetic === aesthetic) score += 7;
+      if (clothingType === "No Preference" || o.type === clothingType) score += 5;
+      if (colorPref === "No Preference" || o.bestColorMood === colorPref) score += 3;
+      if (excludeId && o.id === excludeId) score -= 25;
+      return { outfit: o, score };
+    }).sort((a, b) => b.score - a.score);
+
+    const pool = scored.slice(0, Math.min(4, scored.length));
+    const chosen = pool[Math.floor(Math.random() * pool.length)].outfit;
+
+    const moodKey = colorPref === "No Preference" ? chosen.bestColorMood : colorPref;
+    const palPool = PALETTES_BY_PREF[moodKey] || PALETTES_BY_PREF.Neutral;
+    const palette = palPool[Math.floor(Math.random() * palPool.length)];
+
+    return { chosen, palette };
+  };
+
+  const triggerGenerate = (excludeId = null, toast = "Fresh outfit generated!") => {
+    setIsGenerating(true);
+    setTimeout(() => {
+      const { chosen, palette } = pickBestOutfit(excludeId);
+      setState((prev) => ({
+        ...prev,
+        currentOutfitId: chosen.id,
+        currentPalette: palette,
+        primaryColor: palette.primary
+      }));
+      setIsGenerating(false);
+      showToast(toast);
+    }, 520);
+  };
+
+  const handleSaveLook = () => {
+    const entry = {
+      id: `save-${Date.now()}`,
+      outfitId: currentOutfit.id,
+      title: currentOutfit.title,
+      aesthetic: currentOutfit.aesthetic,
+      photo: LOOK_PHOTOS[currentOutfit.photo] || LOOK_PHOTOS.street,
+      occasion: state.form.occasion,
+      primaryColor: state.primaryColor,
+      palette: state.currentPalette,
+      hairId: state.selectedHairId,
+      hair: selectedHair ? selectedHair.name : "—",
+      accessoryIds: [...state.selectedAccessoryIds],
+      accessories: selectedAccessories.slice(0, 4).map((a) => a.name).join(", "),
+      meta: `${currentOutfit.aesthetic} · ${state.form.occasion}`
+    };
+
+    setState((prev) => {
+      const filtered = prev.savedLooks.filter(
+        (l) =>
+          !(
+            l.outfitId === entry.outfitId &&
+            l.primaryColor === entry.primaryColor &&
+            l.hairId === entry.hairId
+          )
+      );
+      return { ...prev, savedLooks: [entry, ...filtered] };
+    });
+    showToast(`Saved "${currentOutfit.title}" to your closet!`);
+  };
+
+  const handleLoadLook = (look) => {
+    setState((prev) => ({
+      ...prev,
+      currentOutfitId: look.outfitId || prev.currentOutfitId,
+      primaryColor: look.primaryColor || prev.primaryColor,
+      currentPalette: look.palette || prev.currentPalette,
+      selectedHairId: look.hairId || prev.selectedHairId,
+      selectedAccessoryIds: Array.isArray(look.accessoryIds)
+        ? look.accessoryIds
+        : prev.selectedAccessoryIds,
+      form: look.occasion ? { ...prev.form, occasion: look.occasion } : prev.form
+    }));
+    document.getElementById("complete-look")?.scrollIntoView({ behavior: "smooth" });
+    showToast(`Loaded "${look.title}"!`);
+  };
+
+  const handleDeleteLook = (id) => {
+    setState((prev) => ({ ...prev, savedLooks: prev.savedLooks.filter((l) => l.id !== id) }));
+    showToast("Removed saved look");
+  };
+
+  const handleClearSaved = () => {
+    setState((prev) => ({ ...prev, savedLooks: [] }));
+    showToast("Cleared all saved looks");
+  };
+
+  const handleCopyAllSaved = () => {
+    const txt = state.savedLooks
+      .map((l) => `• ${l.title} (${l.meta}, ${l.primaryColor}) | Hair: ${l.hair} | Acc: ${l.accessories || "None"}`)
+      .join("\n");
+    copyText(`STYLE BUDDY — SAVED LOOKS\n${txt}`, "Copied all saved looks!");
+  };
+
+  return (
+    <div className="min-h-screen bg-cream text-ink font-sans">
+      <a
+        href="#outfit-studio"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-pop-yellow focus:border-[3px] focus:border-ink focus:font-bold"
+      >
+        Skip to main content
+      </a>
+
+      <Navbar savedCount={state.savedLooks.length} />
+
+      <main>
+        <HeroSection />
+
+        <OutfitStudio
+          form={state.form}
+          onFormChange={(patch) =>
+            setState((prev) => ({ ...prev, form: { ...prev.form, ...patch } }))
+          }
+          onGenerate={() => triggerGenerate(null, "Fresh outfit generated!")}
+          onTryAnother={() => triggerGenerate(currentOutfit.id, "Swapped to a new combo!")}
+          onSaveLook={handleSaveLook}
+          onJumpToColor={() =>
+            document.getElementById("color-matcher")?.scrollIntoView({ behavior: "smooth" })
+          }
+          outfit={currentOutfit}
+          palette={state.currentPalette || PALETTES_BY_PREF.Bright[0]}
+          isGenerating={isGenerating}
+        />
+
+        <ColorMatcher
+          primaryColor={state.primaryColor}
+          onPrimaryColorChange={(hex) =>
+            setState((prev) => ({ ...prev, primaryColor: hex }))
+          }
+          onCopyHex={copyText}
+          onToast={showToast}
+        />
+
+        <HairstyleGuide
+          currentAesthetic={currentOutfit.aesthetic}
+          selectedHairId={state.selectedHairId}
+          onSelectHair={(h) => {
+            setState((prev) => ({ ...prev, selectedHairId: h.id }));
+            showToast(`Selected hairstyle: ${h.name}`);
+          }}
+        />
+
+        <AccessoriesSection
+          selectedAccessoryIds={state.selectedAccessoryIds}
+          onToggleAccessory={(item) => {
+            setState((prev) => {
+              const exists = prev.selectedAccessoryIds.includes(item.id);
+              const next = exists
+                ? prev.selectedAccessoryIds.filter((id) => id !== item.id)
+                : [...prev.selectedAccessoryIds, item.id];
+              return { ...prev, selectedAccessoryIds: next };
+            });
+            showToast(
+              state.selectedAccessoryIds.includes(item.id)
+                ? `Removed ${item.name}`
+                : `Added ${item.name}!`
+            );
+          }}
+          outfitTitle={currentOutfit.title}
+          hairName={selectedHair ? selectedHair.name : "None"}
+          onCompleteLook={() =>
+            document.getElementById("complete-look")?.scrollIntoView({ behavior: "smooth" })
+          }
+        />
+
+        <CompleteLookSection
+          outfit={currentOutfit}
+          form={state.form}
+          palette={state.currentPalette || PALETTES_BY_PREF.Bright[0]}
+          primaryColor={state.primaryColor}
+          hair={selectedHair}
+          accessories={selectedAccessories}
+          onCopyHex={copyText}
+          onSaveLook={handleSaveLook}
+          onGenerateNew={() => {
+            triggerGenerate(currentOutfit.id, "Generated a brand-new complete look!");
+          }}
+          isGenerating={isGenerating}
+        />
+
+        <SavedLooksSection
+          savedLooks={state.savedLooks}
+          onLoadLook={handleLoadLook}
+          onDeleteLook={handleDeleteLook}
+          onClearAll={handleClearSaved}
+          onCopyAll={handleCopyAllSaved}
+        />
+      </main>
+
+      <Footer />
+      <Toast message={toastMsg} />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
+  </script>
+</body>
+</html>

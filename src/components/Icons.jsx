@@ -1,0 +1,26 @@
+/* Clean Lucide React Icon re-exports for Vite / modular builds */
+export {
+  Sparkles,
+  Zap,
+  RefreshCw,
+  Bookmark,
+  ArrowRight,
+  Copy,
+  Check,
+  X,
+  Menu,
+  Palette,
+  Scissors,
+  ShoppingBag,
+  Trash2,
+  Star,
+  Heart,
+  RotateCcw,
+  Shirt,
+  Footprints,
+  Lightbulb,
+  SlidersHorizontal,
+  Plus,
+  Loader2,
+  ExternalLink
+} from "lucide-react";
