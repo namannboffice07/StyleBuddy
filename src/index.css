@@ -1,0 +1,77 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', 'Outfit', sans-serif;
+  }
+}
+
+@layer components {
+  .brutal-card {
+    @apply bg-white border-[3px] border-[#171717] rounded-2xl shadow-[6px_6px_0px_0px_#171717] transition-all duration-200;
+  }
+
+  .brutal-card-hover {
+    @apply brutal-card hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[10px_10px_0px_0px_#171717];
+  }
+
+  .brutal-btn {
+    @apply inline-flex items-center justify-center gap-2 font-display font-bold border-[3px] border-[#171717] rounded-xl px-6 py-3 shadow-[4px_4px_0px_0px_#171717] transition-all duration-150 active:translate-x-[3px] active:translate-y-[3px] active:shadow-none hover:-translate-x-[2px] hover:-translate-y-[2px] hover:shadow-[6px_6px_0px_0px_#171717] cursor-pointer select-none;
+  }
+
+  .brutal-badge {
+    @apply inline-flex items-center gap-1.5 font-display font-bold text-xs uppercase tracking-wider px-3 py-1 border-2 border-[#171717] rounded-full shadow-[2px_2px_0px_0px_#171717];
+  }
+
+  .brutal-input {
+    @apply w-full bg-white border-[3px] border-[#171717] rounded-xl px-4 py-3 font-medium text-[#171717] placeholder:text-neutral-500 focus:outline-none focus:ring-0 focus:shadow-[4px_4px_0px_0px_#171717] transition-shadow;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--tw-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(var(--tw-rotate, 0deg));
+  }
+}
+
+@keyframes floatReverse {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--tw-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(10px) rotate(var(--tw-rotate, 0deg));
+  }
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-float-reverse {
+  animation: floatReverse 4.5s ease-in-out infinite;
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
